@@ -1,6 +1,6 @@
-# 3D-dorp
+# Webwijk
 
-Speels portfolio van HG Webdesign: een dorp in de stijl van Winterswijk, waarin elke website een eigen gebouw heeft. Een reiger loopt mee als gids.
+Webwijk is het speelse portfolio van HG Webdesign: een 3D-dorp in de stijl van Winterswijk, waarin elke website een eigen gebouw heeft. Een reiger loopt mee als gids.
 
 ## Bestanden
 
