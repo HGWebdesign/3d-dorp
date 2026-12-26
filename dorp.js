@@ -1,3 +1,6 @@
+// Webwijk: 3D-portfolio van HG Webdesign
+(() => {
+const BASIS = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : '';
 {
 // ---------- Inhoud: komt straks uit het Webflow CMS ----------
 const PLEKKEN = [
@@ -20,11 +23,11 @@ const PLEKKEN = [
   { id:'galerie', naam:'Galerie', naar:'de galerie', onder:'Nog meer websites', bord:[22.6,9.4,-19], kijk:[22.7,3,-15.5],
     groet:'Kijk maar rustig rond.', html:'<p>Niet elke website heeft een eigen huis in het dorp. Deze vijf hangen in de galerie.</p>',
     werken:[
-      { naam:'Evaq Pro Line', site:'evaq-pro-line.nl', beeld:'werk/evaq.jpg', meer:'evacuatie-matras', met:'Webflow, 2019', zin:'Kleine website over een zorgmatras waarmee \u00e9\u00e9n persoon iemand veilig kan evacueren.' },
-      { naam:'Roos Matrassen', site:'roos-matrassen.nl', beeld:'werk/roos.jpg', meer:'roos-matrassen', met:'Webflow, 2018', zin:'Productpagina van \u00e9\u00e9n pagina. Bestellen doe je in de webshop.' },
-      { naam:'AchterhoekScootmobiel', site:'achterhoekscootmobiel.nl', beeld:'werk/scootmobiel.jpg', meer:'achterhoekscootmobiel', met:'Webflow, 2018 en 2026', zin:'Website van \u00e9\u00e9n pagina over scootmobielen, in 2026 helemaal opnieuw opgebouwd.' },
-      { naam:'Arc en Ciel', site:'arcenciel.nl', beeld:'werk/arcenciel.jpg', meer:'arc-en-ciel', met:'Webflow, 2020', zin:'Website over langer zelfstandig thuis wonen, met steeds nieuws en productinformatie.' },
-      { naam:'Zorghulpmiddelenonline', site:'zorghulpmiddelenonline.nl', beeld:'werk/zorghulpmiddelen.jpg', meer:'zorghulpmiddelenonline', met:'Lightspeed, 2018', zin:'Webshop voor zorghulpmiddelen. Ik verzorgde de opmaak, de advertenties en een deel van de teksten.' }
+      { naam:'Evaq Pro Line', site:'evaq-pro-line.nl', beeld:BASIS+'werk/evaq.jpg', meer:'evacuatie-matras', met:'Webflow, 2019', zin:'Kleine website over een zorgmatras waarmee \u00e9\u00e9n persoon iemand veilig kan evacueren.' },
+      { naam:'Roos Matrassen', site:'roos-matrassen.nl', beeld:BASIS+'werk/roos.jpg', meer:'roos-matrassen', met:'Webflow, 2018', zin:'Productpagina van \u00e9\u00e9n pagina. Bestellen doe je in de webshop.' },
+      { naam:'AchterhoekScootmobiel', site:'achterhoekscootmobiel.nl', beeld:BASIS+'werk/scootmobiel.jpg', meer:'achterhoekscootmobiel', met:'Webflow, 2018 en 2026', zin:'Website van \u00e9\u00e9n pagina over scootmobielen, in 2026 helemaal opnieuw opgebouwd.' },
+      { naam:'Arc en Ciel', site:'arcenciel.nl', beeld:BASIS+'werk/arcenciel.jpg', meer:'arc-en-ciel', met:'Webflow, 2020', zin:'Website over langer zelfstandig thuis wonen, met steeds nieuws en productinformatie.' },
+      { naam:'Zorghulpmiddelenonline', site:'zorghulpmiddelenonline.nl', beeld:BASIS+'werk/zorghulpmiddelen.jpg', meer:'zorghulpmiddelenonline', met:'Lightspeed, 2018', zin:'Webshop voor zorghulpmiddelen. Ik verzorgde de opmaak, de advertenties en een deel van de teksten.' }
     ] },
   { id:'tcv', naam:'TCV Installatietechniek', kort:'TCV', naar:'de werkplaats van TCV', onder:'Gebouwd in 2021 met Webflow', bord:[17.5,8,2.5], kijk:[17.6,2.4,5],
     groet:'Lekkage? Hier weten ze raad.', site:'tcvinstallatietechniek.nl',
@@ -57,7 +60,86 @@ KNOPEN.markt = [...opKerk(-9.8, 0), 'plein']; KNOPEN.noord = [...opKerk(-2, -5.7
 const KRAMEN = [[-9.5,-8.6,0],[-5.4,-8.6,1],[-1.3,-8.6,2],[2.8,-8.6,0],[6.9,-8.6,1]];
 for (const [x, m] of [[-4.6,3.1],[-.8,3.8],[3,3.8],[6.6,4]]) BOTS.push([...opKerk(x, 0), m]);
 for (const [x, z] of KRAMEN) BOTS.push([...opKerk(x, z), 1.7]);
-const $ = id => document.getElementById(id), T = window.THREE;
+// Het dorp staat in een eigen blok (shadow DOM), zodat de opmaak van de website en die van het dorp elkaar niet raken.
+// <div data-webwijk="heel"> vult het hele scherm; <div data-webwijk> past zich in op een pagina.
+const gast = document.querySelector('[data-webwijk]'), INGEBED = gast.dataset.webwijk !== 'heel', wortel = gast.attachShadow({ mode:'open' });
+wortel.innerHTML = `<style>
+#doos{position:absolute;inset:0;overflow:hidden;container-type:size;color-scheme:light dark;--letter:Overpass,"Trebuchet MS",sans-serif;--kop:var(--letter);--knop:var(--sign);--sky:light-dark(#bfe0ee,#1b2b4a);--card:light-dark(#fff,#14213a);--ink:light-dark(#17233b,#eef3fb);--soft:light-dark(#46536b,#b9c6dc);--sign:#0b4ea2;--brick:#b5402b}
+*{box-sizing:border-box;min-width:0}
+:host{display:block;position:relative;isolation:isolate;overflow:hidden}
+#doos{background:var(--sky);color:var(--ink);font:16px/1.55 var(--letter);text-align:left;letter-spacing:normal}
+button,.knop{font:600 16px/1.2 var(--letter);cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#wereld{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.bord{background:var(--sign);color:#fff;border:2px solid #fff;border-radius:7px;box-shadow:0 0 0 2px var(--sign),0 5px 12px #0003}
+header{position:absolute;left:18px;top:18px;padding:9px 18px 6px}
+header:hover{background:#0a3f84}#overzicht{all:unset;font:inherit;cursor:pointer}#overzicht::after{content:"";position:absolute;inset:-2px;border-radius:7px}#overzicht:focus-visible::after{outline:3px solid #ffd23f;outline-offset:2px}
+.naam{margin:0;font-size:32px;line-height:1.05;font-weight:800}
+header p{margin:2px 0 0;font-size:14px}
+#labels .bord{position:absolute;left:0;top:0;padding:8px 14px 5px;white-space:nowrap}
+#labels .bord:hover{background:#0a3f84}
+#praat{position:absolute;left:0;top:0;background:#fff;color:#17233b;padding:8px 14px 6px;border-radius:14px;max-width:240px;pointer-events:none;box-shadow:0 5px 14px #0003;font-weight:600;line-height:1.3;text-align:center}
+#praat:empty{display:none}
+nav{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:var(--card);border-radius:14px;box-shadow:0 6px 20px #0003;max-width:calc(100cqw - 24px);width:max-content;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;border:0;border-radius:10px;padding:4px 16px 1px;background:none;color:var(--ink)}
+nav button:hover{background:light-dark(#e4edf8,#233555)}
+nav button[aria-current=true]{background:var(--sign);color:#fff}
+#seizoen,#daglicht{position:absolute;left:16px;top:104px;display:flex;gap:2px;padding:4px;background:var(--card);border-radius:12px;box-shadow:0 4px 12px #0003}
+#daglicht{top:162px}#seizoen[hidden],#daglicht[hidden]{display:none}header,#overzicht{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#seizoen button,#daglicht button{border:0;border-radius:9px;padding:3px 12px 0;background:none;color:var(--ink);font-size:15px}
+#seizoen button:hover,#daglicht button:hover{background:light-dark(#e4edf8,#233555)}#seizoen button[aria-pressed=true],#daglicht button[aria-pressed=true]{background:var(--sign);color:#fff}
+#zoom{position:absolute;right:18px;top:18px;display:grid;gap:6px}
+#zoom button{width:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font-size:22px;box-shadow:0 4px 12px #0003}
+#pagina{position:absolute;right:0;top:0;bottom:0;width:min(42cqw,460px);background:var(--card);padding:38px 34px;overflow:auto;box-shadow:-8px 0 30px #0003;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility .45s}
+#pagina[inert]{transform:translateX(105%);visibility:hidden}
+#pagina:focus{outline:none}
+@container(min-width:701px){#doos:has(#pagina:not([inert])) nav{left:calc((100% - min(42cqw,460px))/2);max-width:calc(100cqw - min(42cqw,460px) - 24px)}#doos:has(#pagina:not([inert])) #zoom{visibility:hidden}}
+#pagina h2{font-family:var(--kop);font-size:36px;line-height:1.05;margin:0 0 6px;font-weight:800}
+#pagina .onder{color:light-dark(var(--brick),#ff9a80);font-weight:600;margin:0 0 18px}
+#pagina ul{padding-left:20px}
+.werk{margin:22px 0 0}.werk img{display:block;width:100%;height:auto;padding:10px;background:#fff;border:9px solid #2a2320;box-shadow:0 7px 16px #0004}
+.werk h3{margin:14px 0 2px;font-size:20px;line-height:1.2}.werk p{margin:0 0 10px}.werk .met{margin:0 0 4px;font-weight:600;font-size:15px;color:light-dark(var(--brick),#ff9a80)}.paar{display:flex;flex-wrap:wrap;gap:8px}
+#pagina .rij{position:sticky;bottom:-38px;z-index:1;background:var(--card);margin-inline:-34px;padding:12px 34px 16px}
+.vertrek{background:#0b2f66;color:#fff;border-radius:12px;padding:16px 8px 8px;margin-top:20px}.vertrek h3{display:flex;justify-content:space-between;margin:0;padding:0 12px 8px;font-size:22px;line-height:1.2;color:#ffd21f}.vertrek h3 span{font-size:15px;align-self:end}
+#pagina .vertrek ul{list-style:none;margin:0;padding:0}.vertrek li{border-top:1px solid #ffffff2e}.vertrek a{display:grid;grid-template-columns:1fr 28px;column-gap:12px;padding:12px 12px 9px;color:#fff;text-decoration:none;border-radius:8px;line-height:1.3}.vertrek a:hover{background:#ffffff1f}.vertrek a:focus-visible{outline:3px solid #ffd21f;outline-offset:-3px}.vertrek a strong{font-size:18px}.vertrek a span{grid-column:1;font-size:15px;color:#d5e2f5}.vertrek a b{grid-column:2;grid-row:1/3;align-self:center;text-align:center;background:#fff;color:#0b2f66;border-radius:5px;padding:4px 0 1px}
+#overslaan{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);box-shadow:0 5px 14px #0003}#overslaan[hidden]{display:none}#stoom .halte{font-weight:600;color:var(--soft);margin-bottom:4px}
+#pagina small{display:block;color:var(--soft);font-size:14px;margin-top:22px}
+.knop{display:inline-flex;align-items:center;border:0;border-radius:10px;padding:5px 20px 2px;background:var(--knop);color:#fff;text-decoration:none}
+.knop.licht{background:light-dark(#e4edf8,#233555);color:var(--ink)}
+.rij{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+#stoom{position:absolute;inset:0;background:light-dark(#f4f8fa,#0f1a30);opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s;display:grid;place-items:center;padding:24px;text-align:center}
+#stoom.aan{opacity:1;visibility:visible}
+#stoom h2{font-size:clamp(32px,6cqw,52px);line-height:1.05;margin:0 0 10px}
+#stoom p{max-width:46ch;margin:0 auto}#stoom .rij{justify-content:center}
+#laden{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;pointer-events:none}
+@container(max-width:700px){.naam{font-size:24px}header{left:14px;top:14px;padding:7px 13px 4px}
+nav button{padding:4px 9px 1px;font-size:15px}#seizoen{left:12px;top:88px}#daglicht{left:12px;top:144px}#seizoen button,#daglicht button{padding:3px 9px 0;font-size:14px}#doos:has(#pagina:not([inert])) :is(#seizoen,#daglicht){visibility:hidden}#labels .bord{font-size:14px;padding:6px 10px 3px}
+#pagina{width:auto;left:0;top:auto;max-height:56%;border-radius:20px 20px 0 0;padding:24px 20px}#pagina[inert]{transform:translateY(105%)}#pagina h2{font-size:32px}#pagina .rij{bottom:-24px;margin-inline:-20px;padding-inline:20px}}
+/* ingebed op een pagina van de website: lettertypen, kleuren en knoppen van hgwebdesign.nl */
+#doos.ingebed{color-scheme:light;--letter:"Inter Variablefont Opsz Wght",Inter,Arial,sans-serif;--kop:Fraunces,Georgia,serif;--ink:#24302d;--soft:#55635f;--knop:#1e5d52;--brick:#b45309}
+.ingebed #wereld{touch-action:pan-y}
+.ingebed :focus-visible{outline-color:#1c4c69}.ingebed #wereld:focus-visible{outline-offset:-4px}
+.ingebed :is(#pagina h2,.werk h3,#stoom h2){color:#1c4c69;font-weight:600}.ingebed :is(.werk h3,.vertrek h3,#stoom h2){font-family:var(--kop)}.ingebed .vertrek h3{font-weight:600}
+.ingebed .knop{border-radius:999px;padding:4px 20px}.ingebed .knop:hover{background:#174a41}.ingebed .knop.licht{background:#eef4f2;color:#1c4c69}.ingebed .knop.licht:hover{background:#dde9e5}
+.ingebed header{padding:8px 18px}.ingebed .naam{font-size:28px;font-weight:700}.ingebed #labels .bord{padding:7px 14px;font-size:15px}.ingebed #praat{padding:8px 14px}
+.ingebed nav button{padding:4px 14px;font-size:15px}.ingebed nav button:hover{background:#eef4f2}.ingebed #seizoen button,.ingebed #daglicht button{padding:3px 12px}
+.ingebed .vertrek a{padding:11px 12px}.ingebed .vertrek a strong{font-size:17px}.ingebed .vertrek a b{padding:3px 0}
+@container(max-width:700px){.ingebed .naam{font-size:22px}.ingebed header{padding:6px 13px}.ingebed #labels .bord{font-size:13px;padding:6px 10px}.ingebed nav button{padding:4px 9px;font-size:14px}}
+</style><div id="doos"${INGEBED ? ' class="ingebed"' : ''}>
+<canvas id="wereld" aria-label="3D-dorp. Gebruik het menu onderaan om een plek te bezoeken, of de pijltjestoetsen om te lopen." tabindex="0"></canvas>
+<div id="laden">Het dorp wordt opgebouwd…</div>
+<header class="bord"><p class="naam"><button id="overzicht" aria-pressed="false" aria-describedby="borduitleg">Webwijk</button></p><p id="borduitleg">Toon het hele dorp</p></header>
+<div id="seizoen" hidden role="group" aria-label="Kies een seizoen"></div>
+<div id="daglicht" hidden role="group" aria-label="Kies het licht: nu, dag of nacht"></div>
+<div id="labels"></div><div id="praat" role="status"></div>
+<div id="zoom"><button id="dichter" aria-label="Dichterbij">+</button><button id="verder" aria-label="Verder weg">−</button></div>
+<nav id="menu" aria-label="Plekken in het dorp"></nav>
+<section id="pagina" inert tabindex="-1" aria-label="Over deze plek"></section>
+<button class="knop" id="overslaan" hidden>Rit overslaan</button>
+<div id="stoom" inert><div><p class="halte">Aangekomen bij</p><h2 id="stoomtitel"></h2><p id="stoomzin"></p><div class="rij"><a class="knop" id="openreis" href="https://www.hgwebdesign.nl" target="_blank" rel="noopener">Open deze pagina</a><button class="knop licht" id="terugreis">Terug naar het dorp</button></div></div></div>
+</div>`;
+const $ = id => wortel.getElementById(id), T = window.THREE, doos = $('doos');
 const praat = $('praat'), pagina = $('pagina'), stoomvlak = $('stoom'), canvas = $('wereld');
 const rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let r;
@@ -67,14 +149,14 @@ catch (e) { $('laden').textContent = 'Je browser kan het 3D-dorp niet tonen. Kie
 let huidig = null, open = null, route = [], doel = null, reis = null;
 $('menu').innerHTML = PLEKKEN.map(p => `<button data-plek="${p.id}">${p.kort || p.naam}</button>`).join('');
 $('labels').innerHTML = PLEKKEN.map(p => `<button class="bord" tabindex="-1" aria-hidden="true" data-naam="${p.naam}" data-kort="${p.kort || p.naam}" data-plek="${p.id}">${p.naam}</button>`).join('');
-document.addEventListener('click', e => { const b = e.target.closest('[data-plek]'); if (b) gaNaar(b.dataset.plek); });
+wortel.addEventListener('click', e => { const b = e.target.closest('[data-plek]'); if (b) gaNaar(b.dataset.plek); });
 
-const SITE = 'https://www.hgwebdesign.nl/', PROJECT = SITE+'portfolio-hg-webdesign/';
 // Op de eigen website opent de bestemming vanzelf in hetzelfde venster; elders verschijnt een knop
 const EIGEN = /(^|\.)hgwebdesign\.nl$|(^|\.)hg-webdesign\.webflow\.io$/.test(location.hostname);
+const SITE = EIGEN ? '/' : 'https://www.hgwebdesign.nl/', PROJECT = SITE+'portfolio-hg-webdesign/', TAB = EIGEN ? '' : ' target="_blank" rel="noopener"';
 function toon(id) {
   const p = PLEKKEN.find(p => p.id === id); open = p; huidig = id;
-  pagina.innerHTML = `<h2>${p.naam}</h2><p class="onder">${p.onder}</p>${p.html}${(p.werken || []).map(w => `<figure class="werk"><img src="${w.beeld}" alt="Schermafbeelding van de website van ${w.naam}" loading="lazy"><figcaption><h3>${w.naam}</h3><p class="met">${w.met}</p><p>${w.zin}</p><div class="paar"><a class="knop" href="${PROJECT}${w.meer}" target="_blank" rel="noopener" aria-label="Lees over de website van ${w.naam}">Lees meer</a><a class="knop licht" href="https://www.${w.site}" target="_blank" rel="noopener" aria-label="Bekijk de website van ${w.naam}">Bekijk de website</a></div></figcaption></figure>`).join('')}${p.reizen ? `<div class="vertrek"><h3>Vertrek <span>Spoor</span></h3><ul>${p.reizen.map((b, i) => `<li><a href="${SITE}${b.pad}" data-reis="${i}"${EIGEN ? '' : ' target="_blank" rel="noopener"'}><strong>${b.naam}</strong><span>${b.zin}</span><b aria-hidden="true">1</b></a></li>`).join('')}</ul></div>` : ''}<div class="rij">${p.site ? `<a class="knop" href="${PROJECT}${p.meer}" target="_blank" rel="noopener" aria-label="Lees over de website van ${p.naam}">Lees meer</a><a class="knop licht" href="https://www.${p.site}" target="_blank" rel="noopener">Bekijk de website</a>` : ''}<button class="knop licht" id="dicht">Verder wandelen</button></div>`;
+  pagina.innerHTML = `<h2>${p.naam}</h2><p class="onder">${p.onder}</p>${p.html}${(p.werken || []).map(w => `<figure class="werk"><img src="${w.beeld}" alt="Schermafbeelding van de website van ${w.naam}" loading="lazy"><figcaption><h3>${w.naam}</h3><p class="met">${w.met}</p><p>${w.zin}</p><div class="paar"><a class="knop" href="${PROJECT}${w.meer}"${TAB} aria-label="Lees over de website van ${w.naam}">Lees meer</a><a class="knop licht" href="https://www.${w.site}" target="_blank" rel="noopener" aria-label="Bekijk de website van ${w.naam}">Bekijk de website</a></div></figcaption></figure>`).join('')}${p.reizen ? `<div class="vertrek"><h3>Vertrek <span>Spoor</span></h3><ul>${p.reizen.map((b, i) => `<li><a href="${SITE}${b.pad}" data-reis="${i}"${TAB}><strong>${b.naam}</strong><span>${b.zin}</span><b aria-hidden="true">1</b></a></li>`).join('')}</ul></div>` : ''}<div class="rij">${p.site ? `<a class="knop" href="${PROJECT}${p.meer}"${TAB} aria-label="Lees over de website van ${p.naam}">Lees meer</a><a class="knop licht" href="https://www.${p.site}" target="_blank" rel="noopener">Bekijk de website</a>` : ''}<button class="knop licht" id="dicht">Verder wandelen</button></div>`;
   pagina.inert = false; pagina.scrollTop = 0; pagina.focus({ preventScroll:true });
   $('dicht').onclick = () => { sluit(); zeg('Waar gaan we nu heen?'); canvas.focus({ preventScroll:true }); };
   if (p.reizen && r) for (const a of pagina.querySelectorAll('[data-reis]')) a.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); vertrek(p.reizen[a.dataset.reis]); };
@@ -85,7 +167,7 @@ function markeer(id) { for (const b of $('menu').children) { b.setAttribute('ari
 let zegTijd = 0, zoekPad = () => [], overzicht = () => {};
 function zeg(t) { praat.textContent = t; zegTijd = 5; }
 
-if (!r) { window.gaNaar = toon; } 
+
 function gaNaar(id) {
   if (!r) return toon(id);
   if (reis) return;
@@ -649,7 +731,8 @@ for (const n of ['pointerup', 'pointerleave', 'pointercancel']) bordvlak.addEven
 bordvlak.addEventListener('contextmenu', e => e.preventDefault());
 bord.onclick = () => { if (gehouden) { gehouden = false; return; } if (!reis) overzicht(!totaal); };
 const zoom = f => { if (totaal) { if (f < 1) overzicht(false); return; } afstand = Math.max(20, Math.min(95, afstand*f)); }; $('dichter').onclick = () => zoom(.8); $('verder').onclick = () => zoom(1.25);
-canvas.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY*.001)); }, { passive:false });
+canvas.addEventListener('wheel', e => { if (INGEBED && !e.ctrlKey) return; e.preventDefault(); // op een pagina scrolt het wiel de pagina
+  zoom(Math.exp(e.deltaY*.001)); }, { passive:false });
 canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); wijs.set(e.pointerId, [e.clientX, e.clientY]); if (wijs.size === 1) gesleept = 0; knijp = 0; });
 canvas.addEventListener('pointermove', e => { const v = wijs.get(e.pointerId); if (!v) return; const dx = e.clientX-v[0], dy = e.clientY-v[1]; wijs.set(e.pointerId, [e.clientX, e.clientY]);
   if (wijs.size === 2) { const [a, b] = [...wijs.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]); if (knijp) zoom(knijp/d); knijp = d; gesleept = 99; return; }
@@ -657,11 +740,11 @@ canvas.addEventListener('pointermove', e => { const v = wijs.get(e.pointerId); i
 const straal = new T.Raycaster(), vlak = new T.Plane(new T.Vector3(0, 1, 0), 0);
 canvas.addEventListener('pointercancel', e => wijs.delete(e.pointerId));
 canvas.addEventListener('pointerup', e => { wijs.delete(e.pointerId); if (gesleept > 7 || wijs.size || reis) return;
-  straal.setFromCamera(new T.Vector2(e.clientX/B*2-1, 1-e.clientY/H*2), cam); const raak = straal.intersectObjects(scene.children.filter(o => o.userData.plek), true)[0];
+  const vak = canvas.getBoundingClientRect(); straal.setFromCamera(new T.Vector2((e.clientX-vak.left)/B*2-1, 1-(e.clientY-vak.top)/H*2), cam); const raak = straal.intersectObjects(scene.children.filter(o => o.userData.plek), true)[0];
   if (raak) { let o = raak.object; while (!o.userData.plek) o = o.parent; return gaNaar(o.userData.plek); }
   const p = straal.ray.intersectPlane(vlak, new T.Vector3()); if (p) { sluit(); overzicht(false); doel = null; route = zoekPad(gids.position.x, gids.position.z, p.x, p.z); if (rustig && route.length) { const [x, z] = route.pop(); gids.position.set(x, 0, z); route = []; } } });
 const TK = { ArrowUp:[0,-1], w:[0,-1], ArrowDown:[0,1], s:[0,1], ArrowLeft:[-1,0], a:[-1,0], ArrowRight:[1,0], d:[1,0] };
-addEventListener('keydown', e => { if (e.key === 'Escape' && open) return $('dicht').click(); if (e.key === 'Escape' && totaal) return overzicht(false); if (TK[e.key] && !open && !e.ctrlKey && !e.metaKey) { toets[e.key] = 1; e.preventDefault(); } });
+(INGEBED ? wortel : window).addEventListener('keydown', e => { if (e.key === 'Escape' && open) return $('dicht').click(); if (e.key === 'Escape' && totaal) return overzicht(false); if (TK[e.key] && !open && (!INGEBED || e.target === canvas) && !e.ctrlKey && !e.metaKey) { toets[e.key] = 1; e.preventDefault(); } });
 addEventListener('keyup', e => delete toets[e.key]); addEventListener('blur', () => { for (const k in toets) delete toets[k]; });
 
 // ---------- Treinreis ----------
@@ -672,8 +755,8 @@ addEventListener('pageshow', e => { if (e.persisted && reis && reis.klaar) $('te
 $('terugreis').onclick = () => { stoomvlak.classList.remove('aan'); stoomvlak.inert = true; reis = { t:0, uit:false }; trein.position.x = HALTE-75; kijk.x = HALTE-75; if (rustig) thuis(); };
 function thuis() { trein.position.x = HALTE; reis = null; gids.visible = true; gids.position.set(0, 0, 20.4); kijk.set(0, 1.5, 20); huidig = 'station'; zeg('Goed gereisd? Welkom terug.'); canvas.focus({ preventScroll:true }); }
 
-function maat() { B = innerWidth; H = innerHeight; r.setSize(B, H, false); cam.aspect = B/H; cam.updateProjectionMatrix(); }
-const maatKijker = new ResizeObserver(maat); maatKijker.observe(document.documentElement); maat();
+function maat() { B = doos.clientWidth || 1; H = doos.clientHeight || 1; r.setSize(B, H, false); cam.aspect = B/H; cam.updateProjectionMatrix(); }
+const maatKijker = new ResizeObserver(maat); maatKijker.observe(doos); maat();
 const v3 = new T.Vector3(), lab = PLEKKEN.map(p => [$('labels').querySelector(`[data-plek=${p.id}]`), p]); let fase = 0;
 function zet(el, x, y, z) { v3.set(x, y, z).project(cam); let X = (v3.x+1)/2*B; const Y = (1-v3.y)/2*H, rand = el !== praat && Math.abs(X-B/2) > B/2-45, ok = v3.z < 1 && (el === praat ? X > 0 && X < B : true) && Y > 40 && Y < H-85 && !(Y < 125 && (X < 270 || X > B-115)) && !(Y < 228 && X < (Y < 175 ? 400 : 260)); el.style.visibility = ok ? 'visible' : 'hidden'; if (el !== praat) { const n = B < 700 ? el.dataset.kort : el.dataset.naam, t = !rand ? n : X < B/2 ? '\u2039 '+n : n+' \u203a'; if (el.textContent !== t) el.textContent = t; }
   if (ok) { const h = el.offsetWidth/2+10; X = Math.max(h, Math.min(B-h, X)); } if (ok) el.style.transform = `translate(${X}px,${Y}px) translate(-50%,-100%)`; }
@@ -720,7 +803,10 @@ function stap(dt, teken = true) {
   if (teken) r.render(scene, cam);
 }
 for (const k of kroon) k.nu.copy(k.kleuren[seizoen]); { const d = ritme.doel = stand(); donker = d.donker; lamp = d.lamp; avondkant = d.avond; klokTijd = 5; } zetModus('nu'); zetSeizoen(seizoen, true); $('laden').remove(); zeg(`${isKerst ? kerstWens : 'Moi!'} Tik op een bord of huis, dan loop ik met je mee.`); zegTijd = 9; stap(.016);
+// buiten beeld staat het dorp stil: dat spaart de accu
+let inBeeld = true, gemeld = false; new IntersectionObserver(l => { inBeeld = l[l.length-1].isIntersecting; }).observe(gast);
 window.dorp = { stand, zonTijden, zetModus, isKerst, zetSeizoen, isVrij, gids, gaNaar, vertrek, stap, lus:true };
-r.setAnimationLoop(() => { const dt = Math.min(klok.getDelta(), .05); if (window.dorp.lus) stap(dt); });
+r.setAnimationLoop(() => { const dt = Math.min(klok.getDelta(), .05); if (!window.dorp.lus || !inBeeld) return; stap(dt); if (!gemeld) { gemeld = true; gast.dispatchEvent(new CustomEvent('webwijk-klaar', { bubbles:true })); } });
 }
 }
+})();

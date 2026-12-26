@@ -4,9 +4,13 @@ Webwijk is het speelse portfolio van HG Webdesign: een 3D-dorp in de stijl van W
 
 ## Bestanden
 
-- `index.html`: de pagina met de opmaak
-- `dorp.js`: het dorp, de reiger, de seizoenen, de verlichting en de kerstversiering
-- `werk/`: schermafbeeldingen voor de galerie
+- `dorp.js`: het hele dorp: gebouwen, reiger, seizoenen, verlichting, kerstversiering en opmaak
+- `index.html`: pagina om het dorp schermvullend te bekijken
+- `werk/`: schermafbeeldingen voor de galerie en de afbeelding die er staat tot het dorp geladen is
+
+## Op de website
+
+Het dorp staat op https://www.hgwebdesign.nl/portfolio-hg-webdesign in een blok met `data-webwijk`. Dat blok is afgeschermd (shadow DOM), zodat de opmaak van de website en die van het dorp elkaar niet raken. De website laadt een vaste versie via jsDelivr. Na een wijziging hier moet het versienummer in Webflow dus ook worden aangepast.
 
 Er is geen bouwstap. Three.js (r159) wordt geladen via jsDelivr en het lettertype Overpass via Google Fonts.
 
