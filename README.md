@@ -6,7 +6,7 @@ Webwijk is het speelse portfolio van HG Webdesign: een 3D-dorp in de stijl van W
 
 - `dorp.js`: het hele dorp: gebouwen, reiger, seizoenen, verlichting, kerstversiering en opmaak
 - `index.html`: pagina om het dorp schermvullend te bekijken
-- `werk/`: schermafbeeldingen voor de galerie en de afbeelding die er staat tot het dorp geladen is
+- `werk/`: schermafbeeldingen voor de galerie en de beginbeelden (`begin-…`): per seizoen en met kerst, overdag en 's avonds. De website toont het juiste beginbeeld tot het dorp geladen is. Verandert het dorp zichtbaar, dan moeten ook deze beelden opnieuw gemaakt worden
 
 ## Op de website
 

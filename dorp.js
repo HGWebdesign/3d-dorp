@@ -797,7 +797,10 @@ function stap(dt, teken = true) {
   if (zegTijd > 0 && (zegTijd -= dt) <= 0) praat.textContent = ''; if (praat.textContent && !reis) zet(praat, p.x, p.y+4.6, p.z);
   if (teken) r.render(scene, cam);
 }
-for (const k of kroon) k.nu.copy(k.kleuren[seizoen]); { const d = ritme.doel = stand(); donker = d.donker; lamp = d.lamp; avondkant = d.avond; klokTijd = 5; } zetModus('nu'); zetSeizoen(seizoen, true); $('laden').remove(); zeg(`${isKerst ? kerstWens : 'Moi!'} Tik op een bord of huis, dan loop ik met je mee.`); zegTijd = 9; stap(.016);
+for (const k of kroon) k.nu.copy(k.kleuren[seizoen]); { const d = ritme.doel = stand(); donker = d.donker; lamp = d.lamp; avondkant = d.avond; klokTijd = 5; } zetModus('nu'); zetSeizoen(seizoen, true); $('laden').remove();
+// op een pagina begint het dorp in hetzelfde beeld als de afbeelding die er al stond
+if (INGEBED) { afst = afstand*(B < 700 ? 1.3 : 1); kijk.set(gids.position.x-(afstand-40)*.24, 1.6, gids.position.z-1-(afstand-40)*.44); }
+ zeg(`${isKerst ? kerstWens : 'Moi!'} Tik op een bord of huis, dan loop ik met je mee.`); zegTijd = 9; stap(.016);
 // buiten beeld staat het dorp stil: dat spaart de accu
 let inBeeld = true, gemeld = false; new IntersectionObserver(l => { inBeeld = l[l.length-1].isIntersecting; }).observe(gast);
 window.dorp = { stand, zonTijden, zetModus, isKerst, zetSeizoen, isVrij, gids, gaNaar, vertrek, stap, lus:true };
