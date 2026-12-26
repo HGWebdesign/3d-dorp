@@ -33,16 +33,10 @@ const PLEKKEN = [
     groet:'Lekkage? Hier weten ze raad.', site:'tcvinstallatietechniek.nl',
     meer:'tcv-installatietechniek',
     html:'<p>TCV uit Winterswijk installeert en onderhoudt onder meer cv-ketels, airco\u2019s, zonnepanelen en elektra.</p><p>De oude WordPress-site had een webshop die niet meer nodig was, en vroeg steeds om updates en licenties. Ik verving hem door een eenvoudige website die TCV zelf bijhoudt.</p>' },
-  { id:'station', naam:'Station', onder:'Reizen buiten het dorp', bord:[6.6,8.8,19.2], kijk:[2.2,2.6,20.5],
+  { id:'station', naam:'Station', onder:'Tijdreis naar 1991', bord:[6.6,8.8,19.2], kijk:[2.2,2.6,20.5],
     groet:'De trein staat al onder stoom.',
-    html:'<p>Hier vertrekt de trein naar alles buiten Webwijk. Kies een bestemming en stap in.</p>',
-    reizen:[
-      { naam:'Tijdlijn van webdesign', pad:'webflow-webpages/tijdlijn-webdesign', zin:'35 jaar websites maken, vanaf 1991' },
-      { naam:'Webflow', pad:'webflow-webpages/faq', zin:'Antwoorden op veelgestelde vragen' },
-      { naam:'Blog', pad:'blog', zin:'Over Webflow, AI en vindbaarheid' },
-      { naam:'Over mij', pad:'waarom-ik-webdesigner-geworden-ben', zin:'Van de zorg naar webdesign' },
-      { naam:'Voor klanten', pad:'voor-klanten', zin:'Informatie voor bestaande klanten' }
-    ] }
+    html:'<p>Deze trein rijdt terug in de tijd, naar 1991. In dat jaar verschenen de eerste websites. Daarna reis je langs 35 jaar websites maken, tot nu.</p>',
+    reizen:[{ naam:'1991', pad:'webflow-webpages/tijdlijn-webdesign', zin:'Tijdlijn van webdesign', aan:'De eerste websites verschijnen. Vanaf hier loop je de tijdlijn door.' }] }
 ];
 // Wandelroutes: elke knoop wijst naar de vorige, het plein is het begin
 const KNOPEN = { plein:[0,3], b1:[-3,4,'plein'], b2:[-10.5,4.4,'b1'], reeborghesch:[-25.2,4.6,'b2'], m1:[8,-2,'plein'], m2:[15.4,-5.4,'m1'], galerie:[20.3,-11.9,'m2'], folkers:[-8.2,16.2,'s1'],
@@ -103,7 +97,7 @@ nav button[aria-current=true]{background:var(--sign);color:#fff}
 #pagina .rij{position:sticky;bottom:-38px;z-index:1;background:var(--card);margin-inline:-34px;padding:12px 34px 16px}
 .vertrek{background:#0b2f66;color:#fff;border-radius:12px;padding:16px 8px 8px;margin-top:20px}.vertrek h3{display:flex;justify-content:space-between;margin:0;padding:0 12px 8px;font-size:22px;line-height:1.2;color:#ffd21f}.vertrek h3 span{font-size:15px;align-self:end}
 #pagina .vertrek ul{list-style:none;margin:0;padding:0}.vertrek li{border-top:1px solid #ffffff2e}.vertrek a{display:grid;grid-template-columns:1fr 28px;column-gap:12px;padding:12px 12px 9px;color:#fff;text-decoration:none;border-radius:8px;line-height:1.3}.vertrek a:hover{background:#ffffff1f}.vertrek a:focus-visible{outline:3px solid #ffd21f;outline-offset:-3px}.vertrek a strong{font-size:18px}.vertrek a span{grid-column:1;font-size:15px;color:#d5e2f5}.vertrek a b{grid-column:2;grid-row:1/3;align-self:center;text-align:center;background:#fff;color:#0b2f66;border-radius:5px;padding:4px 0 1px}
-#overslaan{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);box-shadow:0 5px 14px #0003}#overslaan[hidden]{display:none}#stoom .halte{font-weight:600;color:var(--soft);margin-bottom:4px}
+#jaar{position:absolute;left:50%;top:14%;transform:translateX(-50%);font:800 clamp(56px,14cqw,132px)/1 var(--letter);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 0 #0b2f66,0 6px 22px #0b2f6699;pointer-events:none}#jaar[hidden]{display:none}#overslaan{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);box-shadow:0 5px 14px #0003}#overslaan[hidden]{display:none}#stoom .halte{font-weight:600;color:var(--soft);margin-bottom:4px}
 #pagina small{display:block;color:var(--soft);font-size:14px;margin-top:22px}
 .knop{display:inline-flex;align-items:center;border:0;border-radius:10px;padding:5px 20px 2px;background:var(--knop);color:#fff;text-decoration:none}
 .knop.licht{background:light-dark(#e4edf8,#233555);color:var(--ink)}
@@ -136,8 +130,9 @@ nav button{padding:4px 9px 1px;font-size:15px}#seizoen{left:12px;top:88px}#dagli
 <div id="zoom"><button id="dichter" aria-label="Dichterbij">+</button><button id="verder" aria-label="Verder weg">−</button></div>
 <nav id="menu" aria-label="Plekken in het dorp"></nav>
 <section id="pagina" inert tabindex="-1" aria-label="Over deze plek"></section>
+<div id="jaar" aria-hidden="true" hidden></div>
 <button class="knop" id="overslaan" hidden>Rit overslaan</button>
-<div id="stoom" inert><div><p class="halte">Aangekomen bij</p><h2 id="stoomtitel"></h2><p id="stoomzin"></p><div class="rij"><a class="knop" id="openreis" href="https://www.hgwebdesign.nl" target="_blank" rel="noopener">Open deze pagina</a><button class="knop licht" id="terugreis">Terug naar het dorp</button></div></div></div>
+<div id="stoom" inert><div><p class="halte">Aangekomen in</p><h2 id="stoomtitel"></h2><p id="stoomzin"></p><div class="rij"><a class="knop" id="openreis" href="https://www.hgwebdesign.nl" target="_blank" rel="noopener">Bekijk de tijdlijn</a><button class="knop licht" id="terugreis">Terug naar het dorp</button></div></div></div>
 </div>`;
 const $ = id => wortel.getElementById(id), T = window.THREE, doos = $('doos');
 const praat = $('praat'), pagina = $('pagina'), stoomvlak = $('stoom'), canvas = $('wereld');
@@ -494,7 +489,7 @@ const naam = mesh(new T.PlaneGeometry(3.4, .6), mat(0xffffff, { map:doek(512, 90
 for (const x of [2.8, 9.2, 15.2, 20.6]) { buis(.05, .07, 2.9, 6, M.zwart, x, 1.85, 4.3, st); mesh(new T.SphereGeometry(.2, 8, 6), M.lamp, x, 3.4, 4.3, st); }
 blok(31, .4, 1.9, M.steen, 7, .2, 22.7).userData.plek = 'station'; blok(31, .05, .2, M.wit, 7, .43, 23.5);
 // vertrekbord op het perron
-{ const b = deel(st, -3.6, 3.1, .22), t = doek(512, 288, (c, w, h) => { c.fillStyle = '#0b2f66'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd21f'; c.font = '800 54px Overpass, Arial, sans-serif'; c.fillText('Vertrek', 28, 62); c.fillStyle = '#ffffff'; c.font = '600 35px Overpass, Arial, sans-serif'; ['Tijdlijn', 'Webflow', 'Blog', 'Over mij', 'Voor klanten'].forEach((n, i) => { c.fillText(n, 28, 112+i*40); c.fillText('1', w-48, 112+i*40); }); }, 1, 1);
+{ const b = deel(st, -3.6, 3.1, .22), t = doek(512, 288, (c, w, h) => { c.fillStyle = '#0b2f66'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd21f'; c.font = '800 54px Overpass, Arial, sans-serif'; c.fillText('Vertrek', 28, 62); c.fillStyle = '#ffffff'; c.font = '800 118px Overpass, Arial, sans-serif'; c.fillText('1991', 24, 186); c.fillText('1', w-86, 186); c.font = '600 40px Overpass, Arial, sans-serif'; c.fillText('Tijdlijn van webdesign', 28, 250); }, 1, 1);
   for (const x of [-1.5, 1.5]) buis(.07, .09, 4.1, 8, M.zwart, x, 2.3, 0, b); blok(3.6, 2.1, .16, M.wit, 0, 3.5, 0, b); mesh(new T.PlaneGeometry(3.44, 1.94), mat(0xffffff, { map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:.35 }), 0, 3.5, .09, b).castShadow = false; }
 for (const z of [25, 26.4]) blok(300, .14, .14, M.ijzer, 0, .3, z); blok(300, .16, 3, mat(0x9a9183), 0, .08, 25.7).castShadow = false;
 const bi = new T.InstancedMesh(new T.BoxGeometry(.4, .12, 2.4), M.hout, 230), m4 = new T.Matrix4(); for (let i = 0; i < 230; i++) bi.setMatrixAt(i, m4.makeTranslation(-149+i*1.3, .2, 25.7)); bi.receiveShadow = true; scene.add(bi);
@@ -748,12 +743,12 @@ const TK = { ArrowUp:[0,-1], w:[0,-1], ArrowDown:[0,1], s:[0,1], ArrowLeft:[-1,0
 addEventListener('keyup', e => delete toets[e.key]); addEventListener('blur', () => { for (const k in toets) delete toets[k]; });
 
 // ---------- Treinreis ----------
-var vertrek = b => { sluit(); reis = { t:0, v:0, uit:true, naar:b }; route = []; praat.textContent = ''; gids.visible = false; $('stoomtitel').textContent = b.naam; $('stoomzin').textContent = b.zin; $('openreis').href = SITE+b.pad; $('openreis').textContent = 'Open deze pagina'; if (rustig) return aankomst(); $('overslaan').hidden = false; $('overslaan').focus({ preventScroll:true }); };
+var vertrek = b => { sluit(); reis = { t:0, v:0, uit:true, naar:b }; route = []; praat.textContent = ''; gids.visible = false; $('stoomtitel').textContent = b.naam; $('stoomzin').textContent = b.aan; $('openreis').href = SITE+b.pad; $('openreis').textContent = 'Bekijk de tijdlijn'; if (rustig) return aankomst(); $('jaar').textContent = new Date().getFullYear(); $('jaar').hidden = false; $('overslaan').hidden = false; $('overslaan').focus({ preventScroll:true }); };
 $('overslaan').onclick = () => { if (reis && reis.uit && !reis.klaar) aankomst(); };
-function aankomst() { $('overslaan').hidden = true; stoomvlak.classList.add('aan'); stoomvlak.inert = false; reis.klaar = true; $('openreis').focus({ preventScroll:true }); if (EIGEN) setTimeout(() => location.assign($('openreis').href), rustig ? 0 : 700); }
+function aankomst() { $('overslaan').hidden = $('jaar').hidden = true; stoomvlak.classList.add('aan'); stoomvlak.inert = false; reis.klaar = true; $('openreis').focus({ preventScroll:true }); if (EIGEN) setTimeout(() => location.assign($('openreis').href), rustig ? 0 : 700); }
 addEventListener('pageshow', e => { if (e.persisted && reis && reis.klaar) $('terugreis').click(); }); // terug via de browserknop
 $('terugreis').onclick = () => { stoomvlak.classList.remove('aan'); stoomvlak.inert = true; reis = { t:0, uit:false }; trein.position.x = HALTE-75; kijk.x = HALTE-75; if (rustig) thuis(); };
-function thuis() { trein.position.x = HALTE; reis = null; gids.visible = true; gids.position.set(0, 0, 20.4); kijk.set(0, 1.5, 20); huidig = 'station'; zeg('Goed gereisd? Welkom terug.'); canvas.focus({ preventScroll:true }); }
+function thuis() { trein.position.x = HALTE; reis = null; gids.visible = true; gids.position.set(0, 0, 20.4); kijk.set(0, 1.5, 20); huidig = 'station'; zeg('Welkom terug in het heden!'); canvas.focus({ preventScroll:true }); }
 
 function maat() { B = doos.clientWidth || 1; H = doos.clientHeight || 1; r.setSize(B, H, false); cam.aspect = B/H; cam.updateProjectionMatrix(); }
 const maatKijker = new ResizeObserver(maat); maatKijker.observe(doos); maat();
@@ -783,7 +778,7 @@ function stap(dt, teken = true) {
   lijf.position.y = loopt ? Math.abs(Math.sin(fase))*.12 : rustig ? 0 : Math.sin(t*1.7)*.03; kop.rotation.y = loopt || rustig ? 0 : Math.sin(t*.8)*.4; kop.position.z = .75+(loopt ? Math.sin(fase*2)*.08 : 0);
   // trein
   if (reis && !reis.klaar) { reis.t += dt; const x0 = trein.position.x;
-    if (reis.uit) { trein.position.x = HALTE+Math.max(0, reis.t-.8)**2*2.1; if (reis.t > 6.2) aankomst(); }
+    if (reis.uit) { trein.position.x = HALTE+Math.max(0, reis.t-.8)**2*2.1; const nu = new Date().getFullYear(), deel_ = Math.min(1, Math.max(0, (reis.t-1)/4.6)); $('jaar').textContent = Math.round(nu-(nu-1991)*deel_); if (reis.t > 6.2) aankomst(); }
     else { const k = Math.min(1, reis.t/5); trein.position.x = HALTE-75*(1-k)**2; if (k === 1) thuis(); }
     for (const [w, s] of wielen) w.rotation.y -= (trein.position.x-x0)/s; }
   if (!rustig) { pt -= dt; if (pt < 0) { pt = reis ? .11 : .7; puf(trein.position.x+5.3, 4, 25.7, reis ? 1.5 : .8); if (!reis) puf(-15.4, 6.6, 12.2, .55); } }
