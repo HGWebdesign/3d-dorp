@@ -4,10 +4,10 @@ const BASIS = document.currentScript && document.currentScript.src ? new URL('.'
 {
 // ---------- Inhoud: komt straks uit het Webflow CMS ----------
 const PLEKKEN = [
-  { id:'reeborghesch', naam:'De Reeborghesch', kort:'Reeborghesch', naar:'De Reeborghesch', onder:'Gebouwd in 2026 met Webflow', bord:[-33,9.4,0], kijk:[-30,2.6,3],
+  { id:'reeborghesch', naam:'De Reeborghesch', kort:'Reeborghesch', naar:'De Reeborghesch', onder:'Gebouwd in 2025 met Webflow, vernieuwd in 2026', bord:[-33,9.4,0], kijk:[-30,2.6,3],
     groet:'Rustig hier, h\u00e8? Kijk gerust rond.', site:'dereeborghesch.nl',
     meer:'wijngaard-de-reeborghesch',
-    html:'<p>In het buurtschap Kotten, buiten Winterswijk, maakt een wijngaard na 24 jaar plaats voor natuur. Op het erf staat ook een vakantiewoning.</p><p>Ik bouwde de website en paste hem in 2026 aan het nieuwe verhaal aan: met nieuwe teksten, een nieuw menu, video\u2019s van het erf en een vernieuwd blog.</p>' },
+    html:'<p>In het buurtschap Kotten, buiten Winterswijk, lag 24 jaar lang een wijngaard met een eigen wijnmakerij. De wijngaarden zijn gerooid en maken nu plaats voor natuur. Op het erf staat ook een vakantiewoning.</p><p>In 2025 bouwde ik de website over de wijngaard en de wijnmakerij. In 2026 stapte de klant over op de huidige website, met nieuwe teksten, een nieuw menu, video\u2019s van het erf en een vernieuwd blog.</p>' },
   { id:'filmhuis', naam:'Filmhuis Winterswijk', kort:'Filmhuis', naar:'het filmhuis', onder:'Gebouwd in 2023 met Webflow', bord:[-21.8,8.8,-22], kijk:[-19.6,2.6,-21.4], hoek:.98,
     groet:'Sst, de film begint zo.', site:'filmhuiswinterswijk.nl',
     meer:'filmhuiswinterswijk-in-webflow',
