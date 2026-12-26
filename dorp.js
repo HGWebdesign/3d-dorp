@@ -1,31 +1,38 @@
 {
 // ---------- Inhoud: komt straks uit het Webflow CMS ----------
 const PLEKKEN = [
-  { id:'reeborghesch', naam:'De Reeborghesch', kort:'Reeborghesch', naar:'De Reeborghesch', onder:'Natuur en logeren in Kotten', bord:[-33,9.4,0], kijk:[-30,2.6,3],
+  { id:'reeborghesch', naam:'De Reeborghesch', kort:'Reeborghesch', naar:'De Reeborghesch', onder:'Gebouwd in 2026 met Webflow', bord:[-33,9.4,0], kijk:[-30,2.6,3],
     groet:'Rustig hier, h\u00e8? Kijk gerust rond.', site:'dereeborghesch.nl',
-    html:'<p>Buiten Winterswijk, in het buurtschap Kotten, ligt De Reeborghesch. Na 24 jaar maakt de wijngaard er plaats voor biodiversiteit en natuurbeheer. Op het erf staat ook een vakantiewoning.</p><p>De website is gebouwd in Webflow.</p>' },
-  { id:'filmhuis', naam:'Filmhuis Winterswijk', kort:'Filmhuis', naar:'het filmhuis', onder:'Films met een verhaal', bord:[-21.8,8.8,-22], kijk:[-19.6,2.6,-21.4], hoek:.98,
+    meer:'wijngaard-de-reeborghesch',
+    html:'<p>In het buurtschap Kotten, buiten Winterswijk, maakt een wijngaard na 24 jaar plaats voor natuur. Op het erf staat ook een vakantiewoning.</p><p>Ik bouwde de website en paste hem in 2026 aan het nieuwe verhaal aan: met nieuwe teksten, een nieuw menu, video\u2019s van het erf en een vernieuwd blog.</p>' },
+  { id:'filmhuis', naam:'Filmhuis Winterswijk', kort:'Filmhuis', naar:'het filmhuis', onder:'Gebouwd in 2023 met Webflow', bord:[-21.8,8.8,-22], kijk:[-19.6,2.6,-21.4], hoek:.98,
     groet:'Sst, de film begint zo.', site:'filmhuiswinterswijk.nl',
-    html:'<p>Stichting Filmhuis Winterswijk brengt roadmovies, documentaires en drama\u2019s naar het dorp. Het gebouw is bioscoop Skopein, waar je ook voor de filmhuisfilms reserveert.</p><p>Op de website vind je de agenda, het filmarchief en informatie voor donateurs. De site draait op Webflow.</p>' },
-  { id:'folkers', naam:'Folkers Houtbewerker', kort:'Folkers', naar:'de werkplaats van Folkers', onder:'Restauratie en nieuw werk van hout', bord:[-15,7.4,14], kijk:[-13.4,2.2,14.6],
+    meer:'filmhuiswinterswijk-in-webflow',
+    html:'<p>Het filmhuis draait roadmovies, documentaires en drama\u2019s in bioscoop Skopein.</p><p>De oude website in Drupal was aan vernieuwing toe en vroeg veel onderhoud. Ik bouwde hem opnieuw in Webflow. Nu is hij sneller en makkelijker bij te houden.</p>' },
+  { id:'folkers', naam:'Folkers Houtbewerker', kort:'Folkers', naar:'de werkplaats van Folkers', onder:'Gebouwd in 2019 met Webflow', bord:[-15,7.4,14], kijk:[-13.4,2.2,14.6],
     groet:'Ruik je dat? Vers gezaagd hout.', site:'folkershoutbewerker.nl',
-    html:'<p>In het Woold bij Winterswijk staat de werkplaats van Folkers Houtbewerker. Oude meubels worden er gerestaureerd en er ontstaan nieuwe tafels en stoelen.</p><p>Het hout komt uit de buurt en wordt in eigen beheer gezaagd en gedroogd.</p>' },
-  { id:'prinsen', naam:'Administratiekantoor Prinsen', kort:'Prinsen', naar:'administratiekantoor Prinsen', onder:'Administratie en belastingadvies', bord:[13,9.6,-44], kijk:[11,2.6,-40.5],
+    meer:'folkers-houtbewerker-website-webflow',
+    html:'<p>In het Woold bij Winterswijk restaureert Folkers oude meubels en maakt hij nieuwe tafels en stoelen, van hout uit de buurt.</p><p>De website moest rust en eenvoud uitstralen. Daarom heeft hij geen database, maar is hij wel snel op tablet en telefoon.</p>' },
+  { id:'prinsen', naam:'Administratiekantoor Prinsen', kort:'Prinsen', naar:'administratiekantoor Prinsen', onder:'Gebouwd in 2018 met Adobe Muse', bord:[13,9.6,-44], kijk:[11,2.6,-40.5],
     groet:'Neem je bonnetjes maar mee.', site:'administratiekantoorprinsen.nl',
-    html:'<p>Administratiekantoor Prinsen zit in een groot vrijstaand huis aan de rand van Winterswijk. Ondernemers kunnen er terecht voor de boekhouding, belastingaangiften, jaarrekening en salarisadministratie.</p>' },
+    meer:'administratiekantoor-prinsen',
+    html:'<p>Administratiekantoor Prinsen zit in een groot vrijstaand huis aan de rand van Winterswijk. Ondernemers kunnen er terecht voor hun administratie, jaarrekening en belastingaangifte.</p><p>Ik maakte er een zakelijke website voor die op elk beeldscherm goed werkt.</p>' },
   { id:'galerie', naam:'Galerie', naar:'de galerie', onder:'Nog meer websites', bord:[22.6,9.4,-19], kijk:[22.7,3,-15.5],
-    groet:'Kijk maar rustig rond.', html:'<p>Niet elke website heeft een eigen huis in het dorp. Deze hangen in de galerie.</p>',
+    groet:'Kijk maar rustig rond.', html:'<p>Niet elke website heeft een eigen huis in het dorp. Deze vijf hangen in de galerie.</p>',
     werken:[
-      { naam:'Arc en Ciel', site:'arcenciel.nl', beeld:'werk/arcenciel.jpg', zin:'Thuiszorgwinkel in Ulft, met een showroom om hulpmiddelen eerst zelf te proberen.' },
-      { naam:'Achterhoek Scootmobiel', site:'achterhoekscootmobiel.nl', beeld:'werk/scootmobiel.jpg', zin:'Scootmobielen in Ulft: eerst proefrijden, dan kiezen.' },
-      { naam:'HG Webdesign', site:'hgwebdesign.nl', beeld:'werk/hgwebdesign.jpg', zin:'De eigen proeftuin, met uitleg over Webflow en bewegende effecten.' }
+      { naam:'Evaq Pro Line', site:'evaq-pro-line.nl', beeld:'werk/evaq.jpg', meer:'evacuatie-matras', met:'Webflow, 2019', zin:'Kleine website over een zorgmatras waarmee \u00e9\u00e9n persoon iemand veilig kan evacueren.' },
+      { naam:'Roos Matrassen', site:'roos-matrassen.nl', beeld:'werk/roos.jpg', meer:'roos-matrassen', met:'Webflow, 2018', zin:'Productpagina van \u00e9\u00e9n pagina. Bestellen doe je in de webshop.' },
+      { naam:'AchterhoekScootmobiel', site:'achterhoekscootmobiel.nl', beeld:'werk/scootmobiel.jpg', meer:'achterhoekscootmobiel', met:'Webflow, 2018 en 2026', zin:'Website van \u00e9\u00e9n pagina over scootmobielen, in 2026 helemaal opnieuw opgebouwd.' },
+      { naam:'Arc en Ciel', site:'arcenciel.nl', beeld:'werk/arcenciel.jpg', meer:'arc-en-ciel', met:'Webflow, 2020', zin:'Website over langer zelfstandig thuis wonen, met steeds nieuws en productinformatie.' },
+      { naam:'Zorghulpmiddelenonline', site:'zorghulpmiddelenonline.nl', beeld:'werk/zorghulpmiddelen.jpg', meer:'zorghulpmiddelenonline', met:'Lightspeed, 2018', zin:'Webshop voor zorghulpmiddelen. Ik verzorgde de opmaak, de advertenties en een deel van de teksten.' }
     ] },
-  { id:'tcv', naam:'TCV Installatietechniek', kort:'TCV', naar:'de werkplaats van TCV', onder:'Water, warmte en stroom', bord:[17.5,8,2.5], kijk:[17.6,2.4,5],
+  { id:'tcv', naam:'TCV Installatietechniek', kort:'TCV', naar:'de werkplaats van TCV', onder:'Gebouwd in 2021 met Webflow', bord:[17.5,8,2.5], kijk:[17.6,2.4,5],
     groet:'Lekkage? Hier weten ze raad.', site:'tcvinstallatietechniek.nl',
-    html:'<p>TCV Installatietechniek uit Winterswijk werkt voor particulieren en bedrijven: van cv-ketels, airco\u2019s en zonnepanelen tot elektra en loodgieterswerk.</p><p>Bij een verstopte afvoer of riool kun je dag en nacht bellen. De website draait op Webflow.</p>' },
+    meer:'tcv-installatietechniek',
+    html:'<p>TCV uit Winterswijk installeert en onderhoudt onder meer cv-ketels, airco\u2019s, zonnepanelen en elektra.</p><p>De oude WordPress-site had een webshop die niet meer nodig was, en vroeg steeds om updates en licenties. Ik verving hem door een eenvoudige website die TCV zelf bijhoudt.</p>' },
   { id:'station', naam:'Station', onder:'Reizen naar een andere website', bord:[6.6,8.8,19.2], kijk:[6,2.6,20.5],
     groet:'De trein staat al onder stoom.',
-    html:'<p>Vanaf dit perron vertrekt de trein naar <strong>hgwebdesign.nl</strong>. Later kunnen er ook een auto, boot en raket vertrekken.</p>', reis:true }
+    html:'<p>Vanaf dit perron vertrekt de trein naar <strong>hgwebdesign.nl</strong>. Daar lees je meer over mijn werk.</p>', reis:true }
 ];
 // Wandelroutes: elke knoop wijst naar de vorige, het plein is het begin
 const KNOPEN = { plein:[0,3], b1:[-3,4,'plein'], b2:[-10.5,4.4,'b1'], reeborghesch:[-25.2,4.6,'b2'], m1:[8,-2,'plein'], m2:[15.4,-5.4,'m1'], galerie:[20.3,-11.9,'m2'], folkers:[-8.2,16.2,'s1'],
@@ -55,9 +62,10 @@ $('menu').innerHTML = PLEKKEN.map(p => `<button data-plek="${p.id}">${p.kort || 
 $('labels').innerHTML = PLEKKEN.map(p => `<button class="bord" tabindex="-1" aria-hidden="true" data-naam="${p.naam}" data-kort="${p.kort || p.naam}" data-plek="${p.id}">${p.naam}</button>`).join('');
 document.addEventListener('click', e => { const b = e.target.closest('[data-plek]'); if (b) gaNaar(b.dataset.plek); });
 
+const PROJECT = 'https://www.hgwebdesign.nl/portfolio-hg-webdesign/';
 function toon(id) {
   const p = PLEKKEN.find(p => p.id === id); open = p; huidig = id;
-  pagina.innerHTML = `<h2>${p.naam}</h2><p class="onder">${p.onder}</p>${p.html}${(p.werken || []).map(w => `<figure class="werk"><img src="${w.beeld}" alt="Schermafbeelding van de website van ${w.naam}" loading="lazy"><figcaption><h3>${w.naam}</h3><p>${w.zin}</p><a class="knop licht" href="https://www.${w.site}" target="_blank" rel="noopener" aria-label="Bekijk de website van ${w.naam}">Bekijk de website</a></figcaption></figure>`).join('')}<div class="rij">${p.site ? `<a class="knop" href="https://www.${p.site}" target="_blank" rel="noopener">Bekijk de website</a>` : ''}${p.reis ? '<button class="knop" id="instap">Stap in de trein</button>' : ''}<button class="knop licht" id="dicht">Verder wandelen</button></div><small>${p.site || p.werken ? 'Eerste opzet van de portfoliotekst.' : 'Voorbeeldtekst.'} In Webflow is dit een gewone pagina met jouw eigen inhoud.</small>`;
+  pagina.innerHTML = `<h2>${p.naam}</h2><p class="onder">${p.onder}</p>${p.html}${(p.werken || []).map(w => `<figure class="werk"><img src="${w.beeld}" alt="Schermafbeelding van de website van ${w.naam}" loading="lazy"><figcaption><h3>${w.naam}</h3><p class="met">${w.met}</p><p>${w.zin}</p><div class="paar"><a class="knop" href="${PROJECT}${w.meer}" target="_blank" rel="noopener" aria-label="Lees over de website van ${w.naam}">Lees meer</a><a class="knop licht" href="https://www.${w.site}" target="_blank" rel="noopener" aria-label="Bekijk de website van ${w.naam}">Bekijk de website</a></div></figcaption></figure>`).join('')}<div class="rij">${p.site ? `<a class="knop" href="${PROJECT}${p.meer}" target="_blank" rel="noopener" aria-label="Lees over de website van ${p.naam}">Lees meer</a><a class="knop licht" href="https://www.${p.site}" target="_blank" rel="noopener">Bekijk de website</a>` : ''}${p.reis ? '<button class="knop" id="instap">Stap in de trein</button>' : ''}<button class="knop licht" id="dicht">Verder wandelen</button></div>`;
   pagina.inert = false; pagina.scrollTop = 0; pagina.focus({ preventScroll:true });
   $('dicht').onclick = () => { sluit(); zeg('Waar gaan we nu heen?'); canvas.focus({ preventScroll:true }); };
   if (p.reis) $('instap').onclick = vertrek;
