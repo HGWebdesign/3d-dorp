@@ -28,7 +28,7 @@ nav button{flex:none;border:0;border-radius:10px;padding:4px 16px 1px;background
 nav button:hover{background:light-dark(#e4edf8,#233555)}
 nav button[aria-current=true]{background:var(--sign);color:#fff}
 #seizoen,#daglicht{position:fixed;left:16px;top:104px;display:flex;gap:2px;padding:4px;background:var(--card);border-radius:12px;box-shadow:0 4px 12px #0003}
-#daglicht{top:162px}
+#daglicht{top:162px}#seizoen[hidden],#daglicht[hidden]{display:none}header,#overzicht{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #seizoen button,#daglicht button{border:0;border-radius:9px;padding:3px 12px 0;background:none;color:var(--ink);font-size:15px}
 #seizoen button:hover,#daglicht button:hover{background:light-dark(#e4edf8,#233555)}#seizoen button[aria-pressed=true],#daglicht button[aria-pressed=true]{background:var(--sign);color:#fff}
 #zoom{position:fixed;right:18px;top:18px;display:grid;gap:6px}
@@ -62,8 +62,8 @@ nav button{padding:4px 9px 1px;font-size:15px}#seizoen{left:12px;top:88px}#dagli
 <canvas id="wereld" aria-label="3D-dorp. Gebruik het menu onderaan om een plek te bezoeken, of de pijltjestoetsen om te lopen." tabindex="0"></canvas>
 <div id="laden">Het dorp wordt opgebouwd…</div>
 <header class="bord"><h1><button id="overzicht" aria-pressed="false" aria-describedby="borduitleg">Webwijk</button></h1><p id="borduitleg">Toon het hele dorp</p></header>
-<div id="seizoen" role="group" aria-label="Kies een seizoen"></div>
-<div id="daglicht" role="group" aria-label="Kies het licht: nu, dag of nacht"></div>
+<div id="seizoen" hidden role="group" aria-label="Kies een seizoen"></div>
+<div id="daglicht" hidden role="group" aria-label="Kies het licht: nu, dag of nacht"></div>
 <div id="labels"></div><div id="praat" role="status"></div>
 <div id="zoom"><button id="dichter" aria-label="Dichterbij">+</button><button id="verder" aria-label="Verder weg">−</button></div>
 <nav id="menu" aria-label="Plekken in het dorp"></nav>

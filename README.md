@@ -21,3 +21,7 @@ Open daarna http://localhost:8000.
 ## Aanpassen
 
 De gebouwen, teksten en links staan bovenin `dorp.js`, in de lijst `PLEKKEN`.
+
+## Seizoen en licht uitproberen
+
+Bezoekers zien vanzelf het seizoen en het licht van dat moment. Houd het bord 'Webwijk' linksboven een seconde ingedrukt om de menu's voor seizoen en licht te tonen. Nog een keer ingedrukt houden verbergt ze weer.

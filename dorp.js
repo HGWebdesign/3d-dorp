@@ -408,7 +408,7 @@ for (const [g, y] of [[vl, 3.35], [hal, 5.35]]) { const o = buis(.3, .3, .1, 16,
 for (const [g, w] of [[vl, 5.06], [hal, 5.06]]) { blok(w, .16, 4.7, M.geelsteen, 0, .55, 0, g); } blok(5.06, .16, 4.7, M.geelsteen, 0, 2.82, 0, hal);
 for (const z of [-1, 1]) { boograam(vl, 2.5, .75, z, .8, 1.7, false, M.geelsteen, Math.PI/2); boograam(hal, 2.5, 3.4, z, .7, 1.3, false, M.geelsteen, Math.PI/2); }
 pijp(st, 5.2, 6.9, -1); pijp(st, 11.3, 4.3, -.9); pijp(st, 16.2, 4.9, -1.2);
-const naam = mesh(new T.PlaneGeometry(3.4, .6), mat(0xffffff, { map:doek(512, 90, (g, w, h) => { g.fillStyle = '#0b4ea2'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 6; g.strokeRect(6, 6, w-12, h-12); g.font = '700 58px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('Winterswijk', w/2, 66); }, 1, 1) }), 11.9, 1.95, 4.25, st); for (const x of [10.4, 13.4]) blok(.1, 2, .1, M.wit, x, 1.2, 4.2, st);
+const naam = mesh(new T.PlaneGeometry(3.4, .6), mat(0xffffff, { map:doek(512, 90, (g, w, h) => { g.fillStyle = '#0b4ea2'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 6; g.strokeRect(6, 6, w-12, h-12); g.font = '700 58px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('Webwijk', w/2, 66); }, 1, 1) }), 11.9, 1.95, 4.25, st); for (const x of [10.4, 13.4]) blok(.1, 2, .1, M.wit, x, 1.2, 4.2, st);
 for (const x of [2.8, 9.2, 15.2, 20.6]) { buis(.05, .07, 2.9, 6, M.zwart, x, 1.85, 4.3, st); mesh(new T.SphereGeometry(.2, 8, 6), M.lamp, x, 3.4, 4.3, st); }
 blok(31, .4, 1.9, M.steen, 7, .2, 22.7).userData.plek = 'station'; blok(31, .05, .2, M.wit, 7, .43, 23.5);
 // vertrekbord op het perron
@@ -642,7 +642,12 @@ $('daglicht').onclick = e => { const b = e.target.closest('[data-licht]'); if (!
 let terug = null, los = null, hoek = .42, hoogte = .6, afstand = 82, afst = rustig ? 82 : 125, schuif = [0, 0]; const kijk = new T.Vector3(1, 1.5, 3), toets = {}, wijs = new Map(); let gesleept = 0, knijp = 0, B = 1, H = 1;
 let totaal = false; const bord = $('overzicht'), borduitleg = $('borduitleg');
 overzicht = aan => { if (aan === totaal) return; totaal = aan; bord.setAttribute('aria-pressed', aan); borduitleg.textContent = aan ? 'Terug naar de reiger' : 'Toon het hele dorp'; if (aan) { sluit(); praat.textContent = ''; } };
-bord.onclick = () => { if (!reis) overzicht(!totaal); };
+// Seizoen en licht volgen vanzelf de datum en de tijd. De twee proefmenu's zijn verborgen: houd het bord een seconde ingedrukt om ze te tonen of te verbergen.
+let houd = 0, gehouden = false; const bordvlak = bord.closest('header');
+bordvlak.addEventListener('pointerdown', e => { gehouden = false; clearTimeout(houd); if (e.button) return; houd = setTimeout(() => { gehouden = true; const uit = !$('seizoen').hidden; $('seizoen').hidden = $('daglicht').hidden = uit; }, 900); });
+for (const n of ['pointerup', 'pointerleave', 'pointercancel']) bordvlak.addEventListener(n, () => clearTimeout(houd));
+bordvlak.addEventListener('contextmenu', e => e.preventDefault());
+bord.onclick = () => { if (gehouden) { gehouden = false; return; } if (!reis) overzicht(!totaal); };
 const zoom = f => { if (totaal) { if (f < 1) overzicht(false); return; } afstand = Math.max(20, Math.min(95, afstand*f)); }; $('dichter').onclick = () => zoom(.8); $('verder').onclick = () => zoom(1.25);
 canvas.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY*.001)); }, { passive:false });
 canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); wijs.set(e.pointerId, [e.clientX, e.clientY]); if (wijs.size === 1) gesleept = 0; knijp = 0; });
