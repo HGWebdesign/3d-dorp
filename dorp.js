@@ -30,9 +30,16 @@ const PLEKKEN = [
     groet:'Lekkage? Hier weten ze raad.', site:'tcvinstallatietechniek.nl',
     meer:'tcv-installatietechniek',
     html:'<p>TCV uit Winterswijk installeert en onderhoudt onder meer cv-ketels, airco\u2019s, zonnepanelen en elektra.</p><p>De oude WordPress-site had een webshop die niet meer nodig was, en vroeg steeds om updates en licenties. Ik verving hem door een eenvoudige website die TCV zelf bijhoudt.</p>' },
-  { id:'station', naam:'Station', onder:'Reizen naar een andere website', bord:[6.6,8.8,19.2], kijk:[6,2.6,20.5],
+  { id:'station', naam:'Station', onder:'Reizen buiten het dorp', bord:[6.6,8.8,19.2], kijk:[2.2,2.6,20.5],
     groet:'De trein staat al onder stoom.',
-    html:'<p>Vanaf dit perron vertrekt de trein naar <strong>hgwebdesign.nl</strong>. Daar lees je meer over mijn werk.</p>', reis:true }
+    html:'<p>Hier vertrekt de trein naar alles buiten Webwijk. Kies een bestemming en stap in.</p>',
+    reizen:[
+      { naam:'Tijdlijn van webdesign', pad:'webflow-webpages/tijdlijn-webdesign', zin:'35 jaar websites maken, vanaf 1991' },
+      { naam:'Webflow', pad:'webflow-webpages/faq', zin:'Antwoorden op veelgestelde vragen' },
+      { naam:'Blog', pad:'blog', zin:'Over Webflow, AI en vindbaarheid' },
+      { naam:'Over mij', pad:'waarom-ik-webdesigner-geworden-ben', zin:'Van de zorg naar webdesign' },
+      { naam:'Voor klanten', pad:'voor-klanten', zin:'Informatie voor bestaande klanten' }
+    ] }
 ];
 // Wandelroutes: elke knoop wijst naar de vorige, het plein is het begin
 const KNOPEN = { plein:[0,3], b1:[-3,4,'plein'], b2:[-10.5,4.4,'b1'], reeborghesch:[-25.2,4.6,'b2'], m1:[8,-2,'plein'], m2:[15.4,-5.4,'m1'], galerie:[20.3,-11.9,'m2'], folkers:[-8.2,16.2,'s1'],
@@ -62,13 +69,15 @@ $('menu').innerHTML = PLEKKEN.map(p => `<button data-plek="${p.id}">${p.kort || 
 $('labels').innerHTML = PLEKKEN.map(p => `<button class="bord" tabindex="-1" aria-hidden="true" data-naam="${p.naam}" data-kort="${p.kort || p.naam}" data-plek="${p.id}">${p.naam}</button>`).join('');
 document.addEventListener('click', e => { const b = e.target.closest('[data-plek]'); if (b) gaNaar(b.dataset.plek); });
 
-const PROJECT = 'https://www.hgwebdesign.nl/portfolio-hg-webdesign/';
+const SITE = 'https://www.hgwebdesign.nl/', PROJECT = SITE+'portfolio-hg-webdesign/';
+// Op de eigen website opent de bestemming vanzelf in hetzelfde venster; elders verschijnt een knop
+const EIGEN = /(^|\.)hgwebdesign\.nl$|(^|\.)hg-webdesign\.webflow\.io$/.test(location.hostname);
 function toon(id) {
   const p = PLEKKEN.find(p => p.id === id); open = p; huidig = id;
-  pagina.innerHTML = `<h2>${p.naam}</h2><p class="onder">${p.onder}</p>${p.html}${(p.werken || []).map(w => `<figure class="werk"><img src="${w.beeld}" alt="Schermafbeelding van de website van ${w.naam}" loading="lazy"><figcaption><h3>${w.naam}</h3><p class="met">${w.met}</p><p>${w.zin}</p><div class="paar"><a class="knop" href="${PROJECT}${w.meer}" target="_blank" rel="noopener" aria-label="Lees over de website van ${w.naam}">Lees meer</a><a class="knop licht" href="https://www.${w.site}" target="_blank" rel="noopener" aria-label="Bekijk de website van ${w.naam}">Bekijk de website</a></div></figcaption></figure>`).join('')}<div class="rij">${p.site ? `<a class="knop" href="${PROJECT}${p.meer}" target="_blank" rel="noopener" aria-label="Lees over de website van ${p.naam}">Lees meer</a><a class="knop licht" href="https://www.${p.site}" target="_blank" rel="noopener">Bekijk de website</a>` : ''}${p.reis ? '<button class="knop" id="instap">Stap in de trein</button>' : ''}<button class="knop licht" id="dicht">Verder wandelen</button></div>`;
+  pagina.innerHTML = `<h2>${p.naam}</h2><p class="onder">${p.onder}</p>${p.html}${(p.werken || []).map(w => `<figure class="werk"><img src="${w.beeld}" alt="Schermafbeelding van de website van ${w.naam}" loading="lazy"><figcaption><h3>${w.naam}</h3><p class="met">${w.met}</p><p>${w.zin}</p><div class="paar"><a class="knop" href="${PROJECT}${w.meer}" target="_blank" rel="noopener" aria-label="Lees over de website van ${w.naam}">Lees meer</a><a class="knop licht" href="https://www.${w.site}" target="_blank" rel="noopener" aria-label="Bekijk de website van ${w.naam}">Bekijk de website</a></div></figcaption></figure>`).join('')}${p.reizen ? `<div class="vertrek"><h3>Vertrek <span>Spoor</span></h3><ul>${p.reizen.map((b, i) => `<li><a href="${SITE}${b.pad}" data-reis="${i}"${EIGEN ? '' : ' target="_blank" rel="noopener"'}><strong>${b.naam}</strong><span>${b.zin}</span><b aria-hidden="true">1</b></a></li>`).join('')}</ul></div>` : ''}<div class="rij">${p.site ? `<a class="knop" href="${PROJECT}${p.meer}" target="_blank" rel="noopener" aria-label="Lees over de website van ${p.naam}">Lees meer</a><a class="knop licht" href="https://www.${p.site}" target="_blank" rel="noopener">Bekijk de website</a>` : ''}<button class="knop licht" id="dicht">Verder wandelen</button></div>`;
   pagina.inert = false; pagina.scrollTop = 0; pagina.focus({ preventScroll:true });
   $('dicht').onclick = () => { sluit(); zeg('Waar gaan we nu heen?'); canvas.focus({ preventScroll:true }); };
-  if (p.reis) $('instap').onclick = vertrek;
+  if (p.reizen && r) for (const a of pagina.querySelectorAll('[data-reis]')) a.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); vertrek(p.reizen[a.dataset.reis]); };
   zeg(p.groet); markeer(id);
 }
 function sluit() { open = null; pagina.inert = true; markeer(null); }
@@ -402,6 +411,9 @@ pijp(st, 5.2, 6.9, -1); pijp(st, 11.3, 4.3, -.9); pijp(st, 16.2, 4.9, -1.2);
 const naam = mesh(new T.PlaneGeometry(3.4, .6), mat(0xffffff, { map:doek(512, 90, (g, w, h) => { g.fillStyle = '#0b4ea2'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 6; g.strokeRect(6, 6, w-12, h-12); g.font = '700 58px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('Winterswijk', w/2, 66); }, 1, 1) }), 11.9, 1.95, 4.25, st); for (const x of [10.4, 13.4]) blok(.1, 2, .1, M.wit, x, 1.2, 4.2, st);
 for (const x of [2.8, 9.2, 15.2, 20.6]) { buis(.05, .07, 2.9, 6, M.zwart, x, 1.85, 4.3, st); mesh(new T.SphereGeometry(.2, 8, 6), M.lamp, x, 3.4, 4.3, st); }
 blok(31, .4, 1.9, M.steen, 7, .2, 22.7).userData.plek = 'station'; blok(31, .05, .2, M.wit, 7, .43, 23.5);
+// vertrekbord op het perron
+{ const b = deel(st, -3.6, 3.1, .22), t = doek(512, 288, (c, w, h) => { c.fillStyle = '#0b2f66'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd21f'; c.font = '800 54px Overpass, Arial, sans-serif'; c.fillText('Vertrek', 28, 62); c.fillStyle = '#ffffff'; c.font = '600 35px Overpass, Arial, sans-serif'; ['Tijdlijn', 'Webflow', 'Blog', 'Over mij', 'Voor klanten'].forEach((n, i) => { c.fillText(n, 28, 112+i*40); c.fillText('1', w-48, 112+i*40); }); }, 1, 1);
+  for (const x of [-1.5, 1.5]) buis(.07, .09, 4.1, 8, M.zwart, x, 2.3, 0, b); blok(3.6, 2.1, .16, M.wit, 0, 3.5, 0, b); mesh(new T.PlaneGeometry(3.44, 1.94), mat(0xffffff, { map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:.35 }), 0, 3.5, .09, b).castShadow = false; }
 for (const z of [25, 26.4]) blok(300, .14, .14, M.ijzer, 0, .3, z); blok(300, .16, 3, mat(0x9a9183), 0, .08, 25.7).castShadow = false;
 const bi = new T.InstancedMesh(new T.BoxGeometry(.4, .12, 2.4), M.hout, 230), m4 = new T.Matrix4(); for (let i = 0; i < 230; i++) bi.setMatrixAt(i, m4.makeTranslation(-149+i*1.3, .2, 25.7)); bi.receiveShadow = true; scene.add(bi);
 
@@ -648,8 +660,10 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && open) return $('dic
 addEventListener('keyup', e => delete toets[e.key]); addEventListener('blur', () => { for (const k in toets) delete toets[k]; });
 
 // ---------- Treinreis ----------
-var vertrek = () => { sluit(); reis = { t:0, v:0, uit:true }; route = []; praat.textContent = ''; gids.visible = false; if (rustig) aankomst(); };
-function aankomst() { stoomvlak.classList.add('aan'); stoomvlak.inert = false; reis.klaar = true; $('terugreis').focus({ preventScroll:true }); }
+var vertrek = b => { sluit(); reis = { t:0, v:0, uit:true, naar:b }; route = []; praat.textContent = ''; gids.visible = false; $('stoomtitel').textContent = b.naam; $('stoomzin').textContent = b.zin; $('openreis').href = SITE+b.pad; $('openreis').textContent = 'Open deze pagina'; if (rustig) return aankomst(); $('overslaan').hidden = false; $('overslaan').focus({ preventScroll:true }); };
+$('overslaan').onclick = () => { if (reis && reis.uit && !reis.klaar) aankomst(); };
+function aankomst() { $('overslaan').hidden = true; stoomvlak.classList.add('aan'); stoomvlak.inert = false; reis.klaar = true; $('openreis').focus({ preventScroll:true }); if (EIGEN) setTimeout(() => location.assign($('openreis').href), rustig ? 0 : 700); }
+addEventListener('pageshow', e => { if (e.persisted && reis && reis.klaar) $('terugreis').click(); }); // terug via de browserknop
 $('terugreis').onclick = () => { stoomvlak.classList.remove('aan'); stoomvlak.inert = true; reis = { t:0, uit:false }; trein.position.x = HALTE-75; kijk.x = HALTE-75; if (rustig) thuis(); };
 function thuis() { trein.position.x = HALTE; reis = null; gids.visible = true; gids.position.set(0, 0, 20.4); kijk.set(0, 1.5, 20); huidig = 'station'; zeg('Goed gereisd? Welkom terug.'); canvas.focus({ preventScroll:true }); }
 

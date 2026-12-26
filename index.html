@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <title>Webwijk</title>
-<meta name="claude:search" content="Webwijk: een klein 3D-dorp in Achterhoekse stijl dat als homepage van een website dient. De bezoeker wandelt met een reiger als gids langs onder meer De Reeborghesch, een filmhuis, een houtbewerker, een administratiekantoor, een installatiebedrijf, een galerie en een station, opent daar per gebouw een pagina over een website en reist per stoomtrein naar een andere website. Laag-poly, van schuin boven bekeken, met vier seizoenen en een dag- en nachtritme. Ook te omschrijven als interactieve 3D-dorpskaart of virtueel dorp.">
+<meta name="claude:search" content="Webwijk: een klein 3D-dorp in Achterhoekse stijl dat als homepage van een website dient. De bezoeker wandelt met een reiger als gids langs onder meer De Reeborghesch, een filmhuis, een houtbewerker, een administratiekantoor, een installatiebedrijf, een galerie en een station, opent daar per gebouw een pagina over een website en reist per stoomtrein naar pagina's buiten het dorp. Laag-poly, van schuin boven bekeken, met vier seizoenen en een dag- en nachtritme. Ook te omschrijven als interactieve 3D-dorpskaart of virtueel dorp.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
@@ -43,6 +43,9 @@ nav button[aria-current=true]{background:var(--sign);color:#fff}
 .werk{margin:22px 0 0}.werk img{display:block;width:100%;height:auto;padding:10px;background:#fff;border:9px solid #2a2320;box-shadow:0 7px 16px #0004}
 .werk h3{margin:14px 0 2px;font-size:20px;line-height:1.2}.werk p{margin:0 0 10px}.werk .met{margin:0 0 4px;font-weight:600;font-size:15px;color:light-dark(var(--brick),#ff9a80)}.paar{display:flex;flex-wrap:wrap;gap:8px}
 #pagina .rij{position:sticky;bottom:-38px;z-index:1;background:var(--card);margin-inline:-34px;padding:12px 34px 16px}
+.vertrek{background:#0b2f66;color:#fff;border-radius:12px;padding:16px 8px 8px;margin-top:20px}.vertrek h3{display:flex;justify-content:space-between;margin:0;padding:0 12px 8px;font-size:22px;line-height:1.2;color:#ffd21f}.vertrek h3 span{font-size:15px;align-self:end}
+#pagina .vertrek ul{list-style:none;margin:0;padding:0}.vertrek li{border-top:1px solid #ffffff2e}.vertrek a{display:grid;grid-template-columns:1fr 28px;column-gap:12px;padding:12px 12px 9px;color:#fff;text-decoration:none;border-radius:8px;line-height:1.3}.vertrek a:hover{background:#ffffff1f}.vertrek a:focus-visible{outline:3px solid #ffd21f;outline-offset:-3px}.vertrek a strong{font-size:18px}.vertrek a span{grid-column:1;font-size:15px;color:#d5e2f5}.vertrek a b{grid-column:2;grid-row:1/3;align-self:center;text-align:center;background:#fff;color:#0b2f66;border-radius:5px;padding:4px 0 1px}
+#overslaan{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);box-shadow:0 5px 14px #0003}#overslaan[hidden]{display:none}#stoom .halte{font-weight:600;color:var(--soft);margin-bottom:4px}
 #pagina small{display:block;color:var(--soft);font-size:14px;margin-top:22px}
 .knop{display:inline-flex;align-items:center;border:0;border-radius:10px;padding:5px 20px 2px;background:var(--sign);color:#fff;text-decoration:none}
 .knop.licht{background:light-dark(#e4edf8,#233555);color:var(--ink)}
@@ -65,7 +68,8 @@ nav button{padding:4px 9px 1px;font-size:15px}#seizoen{left:12px;top:88px}#dagli
 <div id="zoom"><button id="dichter" aria-label="Dichterbij">+</button><button id="verder" aria-label="Verder weg">−</button></div>
 <nav id="menu" aria-label="Plekken in het dorp"></nav>
 <main id="pagina" inert tabindex="-1"></main>
-<div id="stoom" inert><div><h2>Aangekomen</h2><p>Deze reis brengt je naar <strong>hgwebdesign.nl</strong>. In de echte website opent die pagina hier vanzelf.</p><div class="rij"><a class="knop" href="https://www.hgwebdesign.nl" target="_blank" rel="noopener">Open hgwebdesign.nl</a><button class="knop licht" id="terugreis">Terug naar het dorp</button></div></div></div>
+<button class="knop" id="overslaan" hidden>Rit overslaan</button>
+<div id="stoom" inert><div><p class="halte">Aangekomen bij</p><h2 id="stoomtitel"></h2><p id="stoomzin"></p><div class="rij"><a class="knop" id="openreis" href="https://www.hgwebdesign.nl" target="_blank" rel="noopener">Open deze pagina</a><button class="knop licht" id="terugreis">Terug naar het dorp</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="dorp.js"></script>
 </body></html>
