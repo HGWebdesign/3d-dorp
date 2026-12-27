@@ -348,8 +348,7 @@ function zetFase(f) { fase = f; ft = 0; wortel.dataset.fase = f; $('over').hidde
 let ac = null, hoofd, ruis, ritToon, aan = false;
 function geluidAan() { ac = new (window.AudioContext || window.webkitAudioContext)(); hoofd = ac.createGain(); hoofd.gain.value = 0; hoofd.connect(ac.destination);
   const b = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1; ruis = b;
-  const n = ac.createBufferSource(); n.buffer = b; n.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 190; ritToon = ac.createGain(); ritToon.gain.value = .3; n.connect(f).connect(ritToon).connect(hoofd); n.start();
-  const brom = ac.createGain(); brom.gain.value = .05; brom.connect(hoofd); for (const hz of [55, 55.6, 82.7]) { const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = hz; o.connect(brom); o.start(); } }
+  const n = ac.createBufferSource(); n.buffer = b; n.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 190; ritToon = ac.createGain(); ritToon.gain.value = .3; n.connect(f).connect(ritToon).connect(hoofd); n.start(); }
 function tik(hz, sterk, duur=.06) { if (!aan || uit) return; const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), nu = ac.currentTime; n.buffer = ruis; f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = 2; g.gain.setValueAtTime(sterk, nu); g.gain.exponentialRampToValueAtTime(.001, nu+duur); n.connect(f).connect(g).connect(hoofd); n.start(nu, Math.random()); n.stop(nu+duur); }
 function toon(hzs, duur, sterk) { if (!aan || uit) return; const nu = ac.currentTime; for (const hz of hzs) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = hz; g.gain.setValueAtTime(0, nu); g.gain.linearRampToValueAtTime(sterk, nu+.08); g.gain.linearRampToValueAtTime(0, nu+duur); o.connect(g).connect(hoofd); o.start(); o.stop(nu+duur); } }
 const volume = () => { if (ac) hoofd.gain.setTargetAtTime(aan && !uit ? .5 : 0, ac.currentTime, uit ? .01 : .15); };
@@ -929,7 +928,7 @@ function zoneStap(dt) { LU.uV.value = 1; LU.uS.value = .55; LU.uL.value = .15; L
   if (fase === 'kies') eilanden.forEach((e, i) => { va.copy(e.g.position); va.y -= 1.5*e.g.scale.x; va.z += 3; va.project(c2); const x = (va.x+1)/2*B, y = (1-va.y)/2*H; labels[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,0)`; });
   if (uit) { [...$('donker').children].forEach((o, i) => { rg.kopje.getWorldPosition(va); va.x += (i ? .17 : -.17); va.z += .2; va.project(c2); o.style.transform = `translate(${(va.x+1)/2*B-5}px,${(1-va.y)/2*H-7}px)`; }); } }
 
-function stap(dt, teken=true) { t += dt; ft += dt; LU.uT.value = t; muis = muis.map((m, i) => m+(doelM[i]-m)*Math.min(1, dt*3)); if (praatWeg > 0 && (praatWeg -= dt) <= 0 && fase === 'kies') praat(''); ratelStap(dt); if (ac && ritToon) ritToon.gain.setTargetAtTime(fase === 'rit' || fase === 'wacht' ? .55 : .12, ac.currentTime, .5);
+function stap(dt, teken=true) { t += dt; ft += dt; LU.uT.value = t; muis = muis.map((m, i) => m+(doelM[i]-m)*Math.min(1, dt*3)); if (praatWeg > 0 && (praatWeg -= dt) <= 0 && fase === 'kies') praat(''); ratelStap(dt); if (ac && ritToon) ritToon.gain.setTargetAtTime(fase === 'rit' || fase === 'wacht' ? .55 : 0, ac.currentTime, .5);
   const binnen = fase === 'wacht' || fase === 'rit'; if (binnen) coupeStap(dt); if (fase !== 'wacht' && fase !== 'rit') zoneStap(dt); if (teken) { r3.clear(); r3.render(fase === 'wacht' || fase === 'rit' ? s1 : s2, fase === 'wacht' || fase === 'rit' ? c1 : c2); } }
 
 // ---------- Muis en vinger ----------
