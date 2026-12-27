@@ -7,6 +7,7 @@ Webwijk is het speelse portfolio van HG Webdesign: een 3D-dorp in de stijl van W
 - `dorp.js`: het hele dorp: gebouwen, reiger, seizoenen, verlichting, kerstversiering en opmaak
 - `index.html`: pagina om het dorp schermvullend te bekijken
 - `werk/`: schermafbeeldingen voor de galerie en de beginbeelden (`begin-…`): per seizoen en met kerst, overdag en 's avonds. De website toont het juiste beginbeeld tot het dorp geladen is. Verandert het dorp zichtbaar, dan moeten ook deze beelden opnieuw gemaakt worden
+- `tijdreis/`: de tijdreis waar de trein van Webwijk naartoe rijdt (zie onder)
 
 ## Op de website
 
@@ -29,3 +30,13 @@ De gebouwen, teksten en links staan bovenin `dorp.js`, in de lijst `PLEKKEN`.
 ## Seizoen en licht uitproberen
 
 Bezoekers zien vanzelf het seizoen en het licht van dat moment. Houd het bord 'Webwijk' linksboven een seconde ingedrukt om de menu's voor seizoen en licht te tonen. Nog een keer ingedrukt houden verbergt ze weer.
+
+## Tijdreis
+
+De trein op het station rijdt naar https://www.hgwebdesign.nl/webflow-webpages/tijdlijn-webdesign#instappen. Daar gaat de reis verder: een rit met uitzicht, station Webtijd en negen zwevende eilanden. Op elk eiland staat dezelfde bakkerswebsite, gemaakt zoals dat in dat jaar ging.
+
+- `tijdreis/tijdreis.js`: de hele tijdreis, met opmaak. De teksten staan in de lijst `HALTES`
+- `tijdreis/index.html`: pagina om de tijdreis schermvullend te bekijken. Achter het adres kan `#station` of een jaar, zoals `#1996`
+- `tijdreis/begin.webp` en `tijdreis/begin-telefoon.webp`: het beginbeeld op de website
+
+De tijdlijnpagina heeft een blok met `data-tijdreis`. Ook dit blok is afgeschermd en laadt een vaste versie met een controlecode (sha384). Na een wijziging moeten in Webflow dus het versienummer én de controlecode mee.
