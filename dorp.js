@@ -496,11 +496,68 @@ const bi = new T.InstancedMesh(new T.BoxGeometry(.4, .12, 2.4), M.hout, 230), m4
 
 // ---------- Trein ----------
 const trein = new T.Group(), HALTE = 4; trein.position.set(HALTE, .35, 25.7); trein.userData.plek = 'station'; scene.add(trein); const wielen = [];
-const wieltje = (x, s, o) => { for (const z of [-.75, .75]) { const w = buis(s, s, .16, 14, M.zwart, x, s, z, o); w.rotation.x = Math.PI/2; blok(s*1.5, .18, .1, M.rood2, 0, 0, 0, w); w.children[0].rotation.x = Math.PI/2; wielen.push([w, s]); } };
-{ const l = new T.Group(); l.position.x = 3.6; trein.add(l); blok(5, .3, 1.7, M.rood2, 0, .85, 0, l); const k = buis(.72, .72, 3.1, 16, M.groen, .7, 1.75, 0, l); k.rotation.z = Math.PI/2; buis(.74, .74, .2, 16, M.zwart, 2.3, 1.75, 0, l).rotation.z = Math.PI/2;
-  buis(.3, .2, 1, 12, M.zwart, 1.7, 2.8, 0, l); buis(.26, .3, .5, 10, M.geel, .5, 2.6, 0, l); blok(1.6, 2, 1.8, M.groen, -1.6, 2, 0, l); blok(2, .16, 2.1, M.zwart, -1.6, 3.08, 0, l); blok(.7, .7, 1.84, M.raam, -1.6, 2.4, 0, l); buis(.16, .16, .12, 10, M.geel, 2.45, 2.2, 0, l).rotation.z = Math.PI/2;
-  [-1.6, 0, 1.4].forEach(x => wieltje(x, .5, l)); }
-[-2.2, -7.6].forEach(x => { const w = new T.Group(); w.position.x = x; trein.add(w); blok(4.9, .25, 1.7, M.zwart, 0, .8, 0, w); blok(4.8, 1, 1.8, M.rood2, 0, 1.4, 0, w); blok(4.8, .95, 1.8, mat(0xf3e6c4), 0, 2.35, 0, w); blok(5.1, .2, 2.1, M.ijzer, 0, 2.95, 0, w); for (let i = -1.7; i < 2; i += 1.13) blok(.75, .65, 1.86, M.raam, i, 2.35, 0, w); wieltje(-1.5, .36, w); wieltje(1.5, .36, w); });
+// Dezelfde trein als in de tijdreis. Alle vaste delen worden per materiaal samengevoegd, zodat al dat detail weinig rekenwerk kost.
+const treinLicht = new T.MeshBasicMaterial({ vertexColors:true }); // het interieur: overdag gedempt, 's avonds warm verlicht
+function maakTrein(tr, glas, lampglas) {
+  const lak = new T.MeshLambertMaterial({ vertexColors:true, flatShading:true }), mat = c => ({ m:lak, k:new T.Color(c) }), glans = c => ({ m:treinLicht, k:new T.Color(c) });
+  const V = { rood:mat(0xa83226), zwart:mat(0x20252b), groen:mat(0x1e5d52), messing:mat(0xe0a63c), wit:mat(0xf1ead9), ijzer:mat(0x4a545c), hout:mat(0x6b4630), koraal:mat(0xcd6657), room:mat(0xf3e6c4), glas:{ m:glas }, lamp:{ m:lampglas } };
+  const vorm = (geo, v, x, y, z, o) => { const e = new T.Mesh(geo, v.m); e.position.set(x, y, z); e.userData.k = v.k; o.add(e); return e; };
+  const blok = (w, h, d, v, x, y, z, o) => vorm(new T.BoxGeometry(w, h, d), v, x, y, z, o), buis = (a, b, h, n, v, x, y, z, o) => vorm(new T.CylinderGeometry(a, b, h, n), v, x, y, z, o), bol = (s, v, x, y, z, o, n=1) => vorm(new T.IcosahedronGeometry(s, n), v, x, y, z, o);
+  const groep = (o, x=0, y=0, z=0) => { const g = new T.Group(); g.position.set(x, y, z); o.add(g); return g; };
+  const samen = o => { o.updateMatrixWorld(true); const terug = o.matrixWorld.clone().invert(), per = new Map(), m4 = new T.Matrix4(); o.traverse(e => { if (e.isMesh) per.set(e.material, [...(per.get(e.material) || []), e]); }); o.clear();
+    for (const [m, es] of per) { const uit = { position:[], normal:[] }; if (m.vertexColors) uit.color = []; if (m.map) uit.uv = [];
+      for (const e of es) { const g = e.geometry.index ? e.geometry.toNonIndexed() : e.geometry; g.applyMatrix4(m4.multiplyMatrices(terug, e.matrixWorld)); for (const n in uit) if (n !== 'color') for (const v of g.attributes[n].array) uit[n].push(v); if (uit.color) for (let i = 0; i < g.attributes.position.count; i++) uit.color.push(e.userData.k.r, e.userData.k.g, e.userData.k.b); }
+      const g = new T.BufferGeometry(); for (const n in uit) g.setAttribute(n, new T.Float32BufferAttribute(uit[n], n === 'uv' ? 2 : 3)); const e = new T.Mesh(g, m); e.castShadow = !m.map && m !== treinLicht; e.receiveShadow = m !== treinLicht; o.add(e); } };
+  const wiel = (x, s) => { for (const z of [-.75, .75]) { const w = groep(tr, x, s, z); w.rotation.x = Math.PI/2; buis(s, s, .16, 18, V.zwart, 0, 0, 0, w); buis(s*.8, s*.8, .17, 18, V.rood, 0, 0, 0, w); for (let i = 0; i < 3; i++) blok(s*1.7, .19, .07, V.zwart, 0, 0, 0, w).rotation.y = i*Math.PI/3; buis(s*.2, s*.2, .22, 10, V.messing, 0, 0, 0, w); samen(w); wielen.push([w, s]); } };
+  const ring = (r, x, y, d, v, o, n=24) => { const e = buis(r, r, d, n, v, x, y, 0, o); e.rotation.z = Math.PI/2; return e; };
+  const lijst = (x, y, w, h, z, o, v=V.messing, d=.025) => { for (const s of [-1, 1]) { blok(w, d, .02, v, x, y+s*h/2, z, o); blok(d, h, .02, v, x+s*w/2, y, z, o); } };
+  const tongewelf = (r, x, y, d, v, o) => { const e = vorm(new T.CylinderGeometry(r, r, d, 14, 1, false, 0, Math.PI), v, x, y, 0, o); e.rotation.z = Math.PI/2; return e; }; // halfrond dak
+  const platen = {}, bordje = (w, h, x, y, z, o, tekst, ach, kl, m=60) => vorm(new T.PlaneGeometry(w, h), platen[tekst] ??= { m:new T.MeshLambertMaterial({ map:doek(Math.round(w/h*96), 96, (c, W, H) => { c.fillStyle = ach; c.fillRect(0, 0, W, H); c.strokeStyle = c.fillStyle = kl; c.lineWidth = 5; c.strokeRect(6, 6, W-12, H-12); c.textAlign = 'center'; c.font = `700 ${m}px Georgia, serif`; c.fillText(tekst, W/2, 48+m*.36); }, 1, 1) }) }, x, y, z, o);
+  const kanten = (o, f) => { for (const achter of [false, true]) { const g = groep(o); if (achter) g.rotation.y = Math.PI; f(g, achter); } };
+
+  // locomotief
+  { const l = groep(tr, 3.6); blok(5, .3, 1.7, V.rood, 0, .85, 0, l); blok(5, .03, 1.74, V.messing, 0, .99, 0, l); blok(3.3, .06, 1.9, V.zwart, .85, 1.1, 0, l);
+    ring(.72, .62, 1.8, 2.9, V.groen, l); for (const x of [-.6, .05, .75, 1.45]) ring(.737, x, 1.8, .06, V.messing, l); ring(.76, 2.2, 1.8, .55, V.zwart, l); ring(.785, 1.94, 1.8, .05, V.ijzer, l); ring(.62, 2.5, 1.8, .06, V.ijzer, l); ring(.12, 2.56, 1.8, .06, V.messing, l); for (const q of [-.35, .35]) blok(.05, .06, .9, V.zwart, 2.55, 1.8+q, 0, l);
+    for (let i = 0; i < 12; i++) { const a = i*Math.PI/6; bol(.03, V.ijzer, 2.49, 1.8+Math.sin(a)*.69, Math.cos(a)*.69, l, 0); }
+    // schoorsteen, stoomdom, veiligheidsklep en fluit
+    buis(.24, .2, .8, 14, V.zwart, 1.7, 2.82, 0, l); buis(.34, .24, .2, 14, V.zwart, 1.7, 3.26, 0, l); buis(.355, .355, .06, 14, V.messing, 1.7, 3.36, 0, l); buis(.3, .36, .1, 14, V.zwart, 1.7, 2.5, 0, l);
+    buis(.27, .3, .3, 16, V.messing, .42, 2.6, 0, l); bol(.27, V.messing, .42, 2.74, 0, l, 2).scale.y = .8; buis(.33, .36, .07, 16, V.messing, .42, 2.48, 0, l);
+    buis(.2, .22, .26, 12, V.groen, 1.1, 2.6, 0, l); bol(.2, V.groen, 1.1, 2.72, 0, l, 1).scale.y = .6; for (const z of [-.1, .1]) buis(.05, .05, .32, 8, V.messing, -.35, 2.66, z, l); buis(.045, .07, .14, 8, V.messing, -.62, 2.9, .3, l); buis(.02, .02, .4, 6, V.messing, -.62, 2.68, .3, l);
+    for (const s of [-1, 1]) { ring(.022, .85, 2.12, 3, V.messing, l, 6).position.z = s*.76; for (const x of [-.5, .3, 1.1, 1.9]) blok(.05, .05, .14, V.messing, x, 2.12, s*.71, l); ring(.035, .95, 1.5, 2.3, V.koraal, l, 6).position.z = s*.75; // leuning en leiding
+      for (const x of [0, 1.4]) { const b = new T.CylinderGeometry(.46, .46, .2, 18, 1, false, 0, Math.PI); b.rotateX(Math.PI/2); vorm(b, V.groen, x, 1.12, s*.83, l).rotation.z = Math.PI/2; vorm(new T.TorusGeometry(.46, .022, 5, 18, Math.PI), V.messing, x, 1.12, s*.94, l); }
+      blok(.62, .42, .28, V.zwart, 2.05, .84, s*.86, l); blok(.64, .05, .3, V.messing, 2.05, .98, s*.86, l); buis(.13, .13, .3, 12, V.ijzer, 2.68, .95, s*.55, l).rotation.z = Math.PI/2; }
+    // machinistenhuis: open ramen met warm licht erin
+    blok(1.6, 1, 1.8, V.groen, -1.6, 1.5, 0, l); blok(1.6, .22, 1.8, V.groen, -1.6, 2.9, 0, l); for (const x of [-2.34, -1.6, -.86]) for (const z of [-.85, .85]) blok(.13, .85, .1, V.groen, x, 2.4, z, l); blok(1.56, .82, .04, glans(0x9a5a2c), -1.6, 2.4, -.8, l); blok(.5, .05, .05, V.messing, -1.2, 2.2, -.5, l);
+    for (const [r, x, y, d, v] of [[.16, -1.4, 2.45, .05, V.messing], [.12, -1.4, 2.45, .07, V.wit], [.13, -1.85, 2.5, .05, V.koraal]]) ring(r, x, y, d, v, l, 14).rotation.set(Math.PI/2, 0, 0);
+    kanten(l, (g, achter) => { const s = achter ? -1 : 1; bordje(1.05, .24, s*.75, 1.8, .755, g, 'DE REIGER', '#7a2a1c', '#f0c55c', 54); for (const x of [-1.97, -1.23]) lijst(s*x, 2.4, .6, .74, .905, g); lijst(-1.6*s, 1.5, 1.36, .74, .91, g); bordje(.72, .3, -1.6*s, 1.5, .915, g, '1991', '#1e5d52', '#f0c55c', 66); lijst(-2.92*s, 1.45, .58, .8, .86, g); });
+    tongewelf(1.02, -1.62, 3.0, 2, V.zwart, l).scale.set(.3, 1, 1.04); blok(2.02, .06, 2.14, V.ijzer, -1.62, 2.99, 0, l); blok(.6, .1, .5, V.ijzer, -1.7, 3.32, 0, l);
+    // lantaarns en kolen
+    for (const [y, z] of [[2.62, 0], [1.2, .55], [1.2, -.55]]) { ring(.15, 2.52, y, .26, V.zwart, l, 12).position.z = z; ring(.11, 2.67, y, .04, V.lamp, l, 12).position.z = z; }
+    blok(.78, 1.1, 1.7, V.groen, -2.92, 1.45, 0, l); blok(.84, .06, 1.76, V.messing, -2.92, 2.01, 0, l); for (let i = 0; i < 16; i++) bol(.13+(i*7%16)*.0055, V.zwart, -3.18+(i%4)*.17, 2.06+(i*5%16)*.0075, -.6+(i>>2)*.4, l, 0);
+    samen(l); for (const x of [-1.6, 0, 1.4]) wiel(3.6+x, .5); }
+
+  // wagons: van voren kijk je door de ramen naar binnen
+  const wand = glans(0xc98a4c), vloer = glans(0x6b4026), bank = glans(0x2f6b57), bank2 = glans(0x3f8268), gordijn = glans(0xa8493c), rek = glans(0xe2b35c), lampje = glans(0xffe2a8);
+  [-2.2, -7.6].forEach((x, i) => { const w = groep(tr, x), ramen = i ? [-1.7, -.57, .56, 1.69] : [-1.7, -.57, 1.69];
+    blok(4.9, .2, 1.7, V.zwart, 0, .8, 0, w); blok(4.8, .06, 1.7, vloer, 0, .92, 0, w); blok(4.7, 1.94, .03, wand, 0, 1.88, -.78, w); blok(4.7, .04, 1.6, glans(0xe0b57a), 0, 2.81, 0, w); blok(4.7, .8, .04, glans(0x7a4526), 0, 1.32, -.76, w); for (const s of [-1, 1]) { blok(.08, 1, 1.8, V.rood, s*2.37, 1.4, 0, w); blok(.08, .95, 1.8, V.room, s*2.37, 2.35, 0, w); }
+    // binnen: banken, bagagerek met koffers, tafeltjes met lampjes
+    (i ? [-2, -1.13, -.9, 0, .2, 1.13, 1.35, 2.1] : [-2, -1.13, -.9, -.1, 1.35, 2.1]).forEach((q, n) => { blok(.12, .95, 1.1, n%2 ? bank : bank2, q, 1.6, -.15, w); blok(.13, .1, .5, rek, q, 2.1, -.15, w); }); blok(4.6, .03, .4, rek, 0, 2.48, -.55, w);
+    ramen.forEach((q, n) => { blok(.34, .16, .24, n%2 ? gordijn : vloer, q-.12, 2.58, -.52, w); if (n%2) blok(.2, .12, .2, bank2, q+.2, 2.56, -.52, w); buis(.05, .1, .1, 8, lampje, q+.12, 2.16, .55, w); buis(.012, .012, .16, 5, rek, q+.12, 2.04, .55, w); blok(.42, .03, .3, vloer, q+.05, 1.96, .55, w); });
+    // buitenkant, aan twee kanten: aan de perronkant zit gewoon glas
+    kanten(w, (g, achter) => { const stuk = (a, b, y, h, v, d=.08) => blok(b-a, h, d, v, (a+b)/2, y, .86, g), s_ = achter ? -1 : 1, rr = ramen.map(q => q*s_).sort((a, b) => a-b), dx = .56*s_;
+      for (const [a, b] of i ? [[-2.4, 2.4]] : achter ? [[-2.4, -1.06], [-.06, 2.4]] : [[-2.4, .06], [1.06, 2.4]]) { stuk(a, b, 1.42, .98, V.rood); stuk(a, b, 1.93, .07, V.room, .1); stuk(a, b, 1.88, .03, V.messing, .12); stuk(a, b, .95, .05, V.messing, .11); }
+      stuk(-2.4, 2.4, 2.75, .16, V.room); let van = -2.4; for (const [q, h] of [...rr.map(q => [q, .39]), ...(i ? [] : [[dx, .5]])].sort((a, b) => a[0]-b[0])) { stuk(van, q-h, 2.32, .75, V.room); van = q+h; } stuk(van, 2.4, 2.32, .75, V.room);
+      for (const q of rr) { lijst(q, 2.32, .78, .72, .91, g, V.hout, .05); blok(.76, .025, .03, V.hout, q, 2.5, .89, g); lijst(q, 1.41, .92, .7, .908, g); if (achter) blok(.78, .75, .03, V.glas, q, 2.32, .855, g); else { for (const s of [-1, 1]) { blok(.1, .66, .03, gordijn, q+s*.33, 2.32, .84, g); blok(.05, .66, .035, gordijn, q+s*.25, 2.34, .83, g); } blok(.76, .08, .035, gordijn, q, 2.63, .85, g); } }
+      bordje(.3, .4, 1.69*s_, 1.41, .915, g, i ? '2' : '1', '#a83226', '#f0c55c', 74); if (i) return;
+      bordje(.76, .3, -1.7*s_, 1.41, .915, g, 'Nu - 1991', '#f3ecdc', '#1f2a2e', 50); blok(1.1, .08, .3, V.ijzer, dx, .76, 1, g); for (const s of [-.58, .58]) blok(.035, .9, .05, V.messing, dx+s, 1.75, .95, g);
+      const deur = groep(g, dx, 1.9, .87); blok(1, 1.9, .07, V.groen, 0, 0, 0, deur); blok(.52, .62, .08, V.glas, 0, .43, 0, deur); lijst(0, .43, .54, .64, .045, deur, V.messing, .035); blok(.5, .025, .09, V.hout, 0, .58, 0, deur); lijst(0, -.46, .72, .7, .04, deur); blok(.05, .2, .08, V.messing, .4, .02, .05, deur); });
+    // dak met lichtkap en luchtkokers
+    tongewelf(1.03, 0, 2.86, 5.06, V.ijzer, w).scale.set(.27, 1, 1); blok(5.1, .07, 2.12, V.zwart, 0, 2.86, 0, w); blok(5.1, .025, 2.15, V.messing, 0, 2.83, 0, w); blok(4.1, .26, .86, V.room, 0, 3.17, 0, w); blok(4.3, .06, 1.02, V.ijzer, 0, 3.32, 0, w); for (let q = -1.75; q < 2; q += .5) for (const s of [-1, 1]) blok(.32, .13, .02, V.glas, q, 3.19, s*.44, w); for (const q of [-1.3, 0, 1.3]) { buis(.07, .07, .14, 8, V.zwart, q, 3.41, 0, w); buis(.13, .13, .04, 8, V.zwart, q, 3.49, 0, w); }
+    // buffers, harmonica tussen de wagons en sluitlichten
+    for (const s of [-1, 1]) for (const z of [-.55, .55]) buis(.12, .12, .2, 10, V.ijzer, s*2.52, .95, z, w).rotation.z = Math.PI/2;
+    if (!i) for (let q = 0; q < 5; q++) blok(.06, 1.75-(q%2)*.12, 1.3-(q%2)*.14, V.zwart, -2.95+q*.115, 1.85, 0, w); else for (const z of [-.7, .7]) { blok(.16, .2, .18, V.zwart, -2.46, 1.25, z, w); blok(.03, .12, .12, glans(0xff4a3a), -2.55, 1.25, z, w); }
+    samen(w); wiel(x-1.5, .36); wiel(x+1.5, .36); }); }
+maakTrein(trein, M.raam, M.lamp);
 const wolken = []; for (let i = 0; i < 26; i++) { const o = mesh(new T.IcosahedronGeometry(.5, 1), new T.MeshLambertMaterial({ color:0xffffff, transparent:true, opacity:0 })); o.castShadow = o.receiveShadow = false; o.userData.t = 9; wolken.push(o); } let pw = 0, pt = 0;
 const puf = (x, y, z, s) => { const o = wolken[pw++ % wolken.length]; o.position.set(x, y, z); o.userData.t = 0; o.userData.s = s; };
 
@@ -611,7 +668,7 @@ if (isKerst) {
   for (const [x, z] of KRAMEN) for (const q of [-1, 1]) snoer(ke, [[x-1.65,2.12,z+q*1.1],[x+1.65,2.12,z+q*1.1]], .12, .42);
   snoer(ke, [[-3,3.15,10.6],[7,3.15,10.6]], .5); snoer(ke, [[-3,3.15,-5.4],[6,3.15,-5.4]], .5);
   // kransen
-  krans(ke, -6.85, 2.2, 0, .5, -Math.PI/2); krans(huisVan('folkers'), 1.1, 1.55, 4.64, .3); krans(huisVan('reeborghesch'), 1.15, 1.75, .16, .28); krans(huisVan('tcv'), 2.45, 1.75, 3.66, .28); krans(huisVan('station'), 6.6, 2.9, 2.5, .36); krans(huisVan('galerie'), -2.6, 3.4, 4.5, .4); krans(trein, 6.05, 1.75, 0, .42, Math.PI/2);
+  krans(ke, -6.85, 2.2, 0, .5, -Math.PI/2); krans(huisVan('folkers'), 1.1, 1.55, 4.64, .3); krans(huisVan('reeborghesch'), 1.15, 1.75, .16, .28); krans(huisVan('tcv'), 2.45, 1.75, 3.66, .28); krans(huisVan('station'), 6.6, 2.9, 2.5, .36); krans(huisVan('galerie'), -2.6, 3.4, 4.5, .4); krans(trein, 6.2, 1.8, 0, .42, Math.PI/2);
   // sneeuwpop
   { const p = bij(new T.Group()); p.position.set(5.6, 0, 4.4); p.rotation.y = .3; scene.add(p); for (const [y, r] of [[.72,.85],[1.85,.6],[2.72,.42]]) mesh(new T.IcosahedronGeometry(r, 2), K.wit, 0, y, 0, p); const n = mesh(new T.ConeGeometry(.08, .5, 7), K.wortel, 0, 2.72, .6, p); n.rotation.x = Math.PI/2; for (const x of [-.15, .15]) mesh(new T.SphereGeometry(.055, 6, 5), M.donker, x, 2.86, .37, p); for (const y of [1.65, 1.95, 2.2]) mesh(new T.SphereGeometry(.06, 6, 5), M.donker, 0, y, .57, p);
     buis(.5, .5, .07, 14, M.donker, 0, 3.05, 0, p); buis(.32, .34, .5, 14, M.donker, 0, 3.32, 0, p); buis(.35, .35, .12, 14, K.rood, 0, 3.14, 0, p); const d = mesh(new T.TorusGeometry(.38, .11, 6, 14), K.rood, 0, 2.36, 0, p); d.rotation.x = Math.PI/2; blok(.2, .7, .1, K.rood, .24, 2, .52, p); for (const q of [-1, 1]) { const t = buis(.035, .05, 1.1, 5, M.hout, q*.95, 2.1, 0, p); t.rotation.z = -q*1; } }
@@ -706,7 +763,7 @@ function licht_() { const [lucht, zk, zs, hs, gk] = LUCHT[seizoen], n = donker, 
   hemi.color.setHex(0xffffff).lerp(kB.setHex(0x7f98dc), n); hemi.groundColor.setHex(gk).lerp(kB.setHex(0x1c2745), n); hemi.intensity = hs+((sneeuw ? .62 : .8)-hs)*n;
   if (n < .72) { zon.color.setHex(zk).lerp(kB.setHex(0xff9a55), glad(0, .5, n)); zon.intensity = zs*(1-glad(.05, .72, n)); const k = glad(0, .7, n), s = avondkant ? -1 : 1; zonRicht.set(-34+(s < 0 ? -16 : 88)*k, 52-37*k, 26-8*k); }
   else { zon.color.setHex(0x9db4f0); zon.intensity = (sneeuw ? .42 : .6)*glad(.72, 1, n); zonRicht.set(30, 50, 22); }
-  M.raam.emissiveIntensity = Math.max(lamp*1.1, sneeuw ? .25 : 0); M.serre.emissiveIntensity = lamp*.5; gidsLicht.intensity = lamp*glad(.1, .8, n)*16; lampion.visible = lamp > .5; M.lamp.emissiveIntensity = lamp*1.6;
+  M.raam.emissiveIntensity = Math.max(lamp*1.1, sneeuw ? .25 : 0); M.serre.emissiveIntensity = lamp*.5; gidsLicht.intensity = lamp*glad(.1, .8, n)*16; lampion.visible = lamp > .5; M.lamp.emissiveIntensity = lamp*1.6; treinLicht.color.setScalar(.62+.38*lamp);
   const kracht = lamp*(.25+.75*glad(0, .6, n)); for (const [o, k] of lichtStof) { o.material.opacity = k*kracht; o.visible = kracht > .01; } for (const [m, basis] of borden) m.emissiveIntensity = basis+(.85-basis)*lamp*n; }
 const uur = ms => new Date(ms).toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit', timeZone:'Europe/Amsterdam' });
 function zetModus(m) { modus = m; klokTijd = 0; for (const b of $('daglicht').children) b.setAttribute('aria-pressed', b.dataset.licht === m); if (rustig) ritme(99); }
