@@ -286,9 +286,10 @@ function reiger(S,t){
   var K=S.K,O=S.O,Zk=S.Zk,C=S.kop,KT=[[-.19,.01,.02,.02],[-.17,.055,.05,-.01],[-.10,.105,.085,-.01],[0,.128,.10,0],[.1,.120,.092,0],[.19,.092,.072,-.008],[.27,.066,.054,-.015]];
   function K3(x,y,z){return [C[0]+K[0]*x+O[0]*y+Zk[0]*z,C[1]+K[1]*x+O[1]*y+Zk[1]*z,C[2]+K[2]*x+O[2]*y+Zk[2]*z];}
   rooster(15,17,function(u,h,k){var x=meng(-.19,.27,u),r=tabel(KT,x);pt(k,K3(x,r[2]+r[0]*cos(h),r[1]*sin(h)),K3(x,r[2],0));},'kop',.015,true);
-  var op=q[15]*PI/180;
+  /* met een vis in de bek gaat de ondersnavel er achterlangs: de vis zit dan echt tussen de twee helften */
+  var op=q[15]*PI/180,dh=t-tHap,wijk=(Zk[2]>0?-1:1)*.30*zacht(0,.25,dh)*(1-zacht(3.45,3.75,dh));
   [[1,.052,.052,op*.4,-.004],[-1,.040,.046,-op*.6,-.024]].forEach(function(b){rooster(9,11,function(u,h,k){var x=u*SNAVEL,r=(1-u)*(1-.12*u)+.05,c=cos(h),y=b[4]*(1-u)-.010+(c*b[0]>0?c*b[1]*r:c*.010*r),ca=cos(b[3]),sa=sin(b[3]);
-    pt(k,K3(.24+x*ca-y*sa,x*sa+y*ca,b[2]*r*sin(h)),K3(.24+x*ca,x*sa+b[4]*(1-u)-.01+b[0]*b[1]*r*.4,0));},'snavel',.011,true);});
+    var zij=b[0]<0?wijk*u:0;pt(k,K3(.24+x*ca-y*sa,x*sa+y*ca,b[2]*r*sin(h)+zij),K3(.24+x*ca,x*sa+b[4]*(1-u)-.01+b[0]*b[1]*r*.4,zij));},'snavel',.011,true);});
   /* kuif */
   for(i=0;i<3;i++) buis([0,1,2,3,4,5,6].map(function(k){var v=k/6,l=.86-i*.14,a=K3(-.15,.05-i*.02,(i-1)*.02),ho=wortel(K[0]*K[0]+K[2]*K[2]);
     return [a[0]-K[0]*l*v,a[1]-K[1]*l*v*.6+.05*sin(v*2.5)-(.16+.05*i)*v*v*(.4+ho*.6)+sin(2*PI*t*8/T-v*2.4+i)*.03*v,a[2]-K[2]*l*v];}),function(u){return .021*(1-.85*u);},4,'donker',0,Zk);
@@ -327,7 +328,7 @@ function vissen(S,t){
   var d=t-tHap, tt=d>20?t-T:t;
   if(d<0||d>20){ if(tt>V1[0][0]) zwem(function(x){return pad(V1,x);},tt,.72,T*1.7|0,1); }
 }
-/* de gevangen vis zit in de snavel en glijdt daarna naar binnen; hij ligt net achter de snavel, zodat die een deel van de vis afdekt */
+/* de gevangen vis zit in de snavel en glijdt daarna naar binnen; hij ligt achter de bovensnavel en voor de ondersnavel */
 function vangst(S,t){
   var d=t-tHap; if(d<0||d>3.75) return;
   var dr=zacht(2.45,2.95,d),gl=zacht(3.0,3.7,d),a=(1-dr)*PI*.46,K=S.K,O=S.O,Z=S.Zk,x=meng(.24+SNAVEL*.74,.10,gl),hop=.16*sin(PI*klem((d-2.5)/.6,0,1)),sp=(1-zacht(1.8,3,d))*sin(d*23)*.16,ac=(Z[2]>0?-1:1)*.115*(1-.75*gl);
