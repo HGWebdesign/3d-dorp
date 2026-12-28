@@ -8,6 +8,7 @@ Webwijk is het speelse portfolio van HG Webdesign: een 3D-dorp in de stijl van W
 - `index.html`: pagina om het dorp schermvullend te bekijken
 - `werk/`: schermafbeeldingen voor de galerie en de beginbeelden (`begin-…`): per seizoen en met kerst, overdag en 's avonds. De website toont het juiste beginbeeld tot het dorp geladen is. Verandert het dorp zichtbaar, dan moeten ook deze beelden opnieuw gemaakt worden
 - `tijdreis/`: de tijdreis waar de trein van Webwijk naartoe rijdt (zie onder)
+- `reigerhero/`: de vissende reiger bovenaan de homepage (zie onder)
 
 ## Op de website
 
@@ -40,3 +41,12 @@ De trein op het station rijdt naar https://www.hgwebdesign.nl/webflow-webpages/t
 - `tijdreis/begin.webp` en `tijdreis/begin-telefoon.webp`: het beginbeeld op de website
 
 De tijdlijnpagina heeft een blok met `data-tijdreis`. Ook dit blok is afgeschermd en laadt een vaste versie met een controlecode (sha384). Na een wijziging moeten in Webflow dus het versienummer én de controlecode mee.
+
+## Vissende reiger
+
+Bovenaan https://www.hgwebdesign.nl loopt een reiger door het water. Hij zoekt vissen, vangt er één en eet hem op. Alles is WebGL zonder bibliotheek of afbeeldingen.
+
+- `reigerhero/visser.js`: de leesbare code. Bovenaan staan de tijden en de houdingen
+- `reigerhero/visser.min.js`: dezelfde code, verkleind. Dit bestand laadt de website
+
+Verkleinen: `npx terser@5 visser.js -c passes=2 -m --comments false -o visser.min.js`. Ook hier staan in Webflow een vast versienummer en een controlecode (sha384), die na een wijziging allebei mee moeten.
