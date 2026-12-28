@@ -47,6 +47,6 @@ De tijdlijnpagina heeft een blok met `data-tijdreis`. Ook dit blok is afgescherm
 Bovenaan https://www.hgwebdesign.nl loopt een reiger door het water. Hij zoekt vissen, vangt er één en eet hem op. Alles is WebGL zonder bibliotheek of afbeeldingen.
 
 - `reigerhero/visser.js`: de leesbare code. Bovenaan staan de tijden en de houdingen
-- `reigerhero/visser-klein.js`: dezelfde code, verkleind. Dit bestand laadt de website (gebruik geen naam op `.min.js`: jsDelivr maakt daar een eigen versie van en dan klopt de controlecode niet)
+- `reigerhero/visser-klein.js`: dezelfde code, verkleind. De website laadt hiervan een kopie uit de Webflow-assets (hg-vissende-reiger.js), omdat jsDelivr op sommige telefoons niet bereikbaar is (gebruik geen naam op `.min.js`: jsDelivr maakt daar een eigen versie van en dan klopt de controlecode niet)
 
 Verkleinen: `npx terser@5 visser.js -c passes=2 -m --comments false -o visser-klein.js`. Ook hier staan in Webflow een vast versienummer en een controlecode (sha384), die na een wijziging allebei mee moeten.
