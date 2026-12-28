@@ -1,4 +1,5 @@
 /* HG Webdesign - homepage: de reiger loopt door het water en vist (dec 2026).
+   's Nachts (echte zon in Winterswijk) slaapt hij op een nest in een knotwilg en zwemmen vissen en kikkers onder de volle maan.
    Alles is code: WebGL tekent het water, de reiger, de vissen en het riet. Geen bibliotheek, geen video, geen afbeeldingen. */
 (function(){
 'use strict';
@@ -6,7 +7,7 @@ var water=document.querySelector('.hero-reiger-water'), doek=document.querySelec
 if(!water||!doek||doek.dataset.klaar) return; doek.dataset.klaar='1';
 var gl=null; try{ gl=doek.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'})||doek.getContext('webgl2'); }catch(e){}
 var held=water.closest('.hero-reiger')||water.parentNode;
-function terug(waarom){held.classList.remove('met-visser');held.dataset.visser=waarom;}   // de reden is te lezen via #reigertest achter het adres
+function terug(waarom){held.classList.remove('met-visser','nacht');held.dataset.visser=waarom;}   // de reden is te lezen via #reigertest achter het adres
 if(!gl){terug('geen WebGL2');return;}   // geen WebGL: de oude, stilstaande reiger komt terug
 held.classList.add('met-visser');
 var rustig=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -71,7 +72,7 @@ var LOOP =[ 42, 62, 86,106,118,121,116,106, 92, 74, 50, 24,  -4,  0, 0,  0,0,0],
     GOOI =[ 46, 64, 82, 94,100,100, 98, 95, 90, 84, 74, 62,  38,  5, 0, 12,0,0],
     SLIK =[ 54, 70, 84, 92, 95, 95, 94, 92, 90, 87, 82, 74,  52,  7, 0,  1,0,0];
 var H0=5.1, H1=3.3;                               // moment van de hap, na het begin van de pauze
-var film=[[0,LOOP],
+var filmD=[[0,LOOP],
   [tVang-.5,LOOP],[tVang+1.5,LOER],[tVang+3.2,LOER],[tVang+4.5,KRUL],[tVang+H0-.17,KRUL],[tVang+H0,HAP,1],[tVang+H0+.28,BEET],
   [tVang+H0+1.35,OP],[tVang+H0+2.5,OP],[tVang+H0+3.0,GOOI],[tVang+H0+3.6,SLIK],[tVang+H0+5.3,SLIK],[tVang+H0+6.9,LOOP],
   [tMis-.4,LOOP],[tMis+1.3,LOER],[tMis+2.0,LOER],[tMis+2.8,KRUL],[tMis+H1-.17,KRUL],[tMis+H1,HAP,1],[tMis+H1+.25,HAP],
@@ -79,7 +80,7 @@ var film=[[0,LOOP],
   [tKijk-.2,LOOP],[tKijk+.8,KIJKT],[tKijk+2.5,KIJKT],[tKijk+3.5,LOOP],[T,LOOP]];
 var tHap=tVang+H0, tHap2=tMis+H1;
 function houding(t){
-  var i=0; while(i<film.length-2&&t>=film[i+1][0]) i++;
+  var i=0,film=nacht?filmN:filmD; while(i<film.length-2&&t>=film[i+1][0]) i++;
   var a=film[i],b=film[i+1],x=klem((t-a[0])/(b[0]-a[0]),0,1),r=[]; x=b[2]?x*x:x*x*(3-2*x);
   for(var k=0;k<18;k++) r.push(meng(a[1][k],b[1][k],x));
   return r;
@@ -87,18 +88,25 @@ function houding(t){
 
 /* ---------- Het skelet van de reiger op tijd t ---------- */
 var SEG=.2, SNAVEL=1.0;
+var nacht=false;                                  // nacht: de reiger zit op zijn nest
+/* slapen: hals opgevouwen, snavel op de borst. Bij de sprong van een vis kijkt hij even op */
+var NX=.95, NY=1.84, NZ=-.9, tSprong=20;
+var SLAAP=[ 12, 48, 98,146,176,164,120, 66, 26,  4,-16,-34, -54,  3, 0,  0,.12,0],
+    WAKKER=[24, 56, 94,126,142,134,110, 82, 56, 34, 18,  4, -12,  4, 0,  0,.45,0];
+var filmN=[[0,SLAAP],[tSprong+.5,SLAAP],[tSprong+1.3,WAKKER],[tSprong+4.6,WAKKER],[tSprong+7.2,SLAAP],[T,SLAAP]];
+function wakker(t){return zacht(tSprong+.25,tSprong+.5,t)*(1-zacht(tSprong+5.6,tSprong+6.6,t));}
 function skelet(t){
-  var s=afstand(t),r=route(s),q=houding(t),f=s/STAP,i,g=PI/180;
+  var s=nacht?0:afstand(t),r=nacht?[NX,NZ,PI-.22]:route(s),q=houding(t),f=s/STAP,i,g=PI/180;
   var psi=r[2],F=[cos(psi),0,sin(psi)],Z=[-sin(psi),0,cos(psi)];
-  var gang=sin(2*PI*(f-.5));                      // knik van kop en hals bij elke stap
+  var gang=nacht?0:sin(2*PI*(f-.5));                      // knik van kop en hals bij elke stap
   var lucht=sin(2*PI*t*9/T)*.012;
-  var hip=[r[0],1.5-q[14]+.03*cos(2*PI*f)+lucht,r[1]], hel=(q[13]+1.2*gang)*g, ch=cos(hel), sh=sin(hel);
+  var hip=[r[0],nacht?NY+lucht:1.5-q[14]+.03*cos(2*PI*f)+lucht,r[1]], hel=(q[13]+1.2*gang)*g, ch=cos(hel), sh=sin(hel);
   function lokaal(x,y,z){var a=x*ch-y*sh,b=x*sh+y*ch;return [hip[0]+F[0]*a+Z[0]*z,hip[1]+b,hip[2]+F[2]*a+Z[2]*z];}
   function richting(x,y,z){var a=x*ch-y*sh,b=x*sh+y*ch;return [F[0]*a+Z[0]*z,b,F[2]*a+Z[2]*z];}
   var hals=[lokaal(.36,.62,0)],p=hals[0].slice(),draai=q[16]*1.05,A,D;
   hals[0]=p.slice();
   for(i=0;i<12;i++){
-    A=(q[i]+gang*3.2*(i<7?1:-1.1)+sin(2*PI*(t*5/T)+i*.5)*.8)*g;
+    A=(q[i]+gang*3.2*(i<7?1:-1.1)+sin(2*PI*(t*5/T)+i*.5)*(nacht?.35:.8))*g;
     var y=draai*max(0,(i-6)/6), c=cos(y), d=sin(y);
     D=[cos(A)*(F[0]*c+Z[0]*d),sin(A),cos(A)*(F[2]*c+Z[2]*d)];
     p=[p[0]+D[0]*SEG,p[1]+D[1]*SEG,p[2]+D[2]*SEG]; hals.push(p);
@@ -108,20 +116,20 @@ function skelet(t){
   var kop=[p[0]+K[0]*.07,p[1]+K[1]*.07,p[2]+K[2]*.07];
   var punt=[0,1,2].map(function(k){return kop[k]+K[k]*(.24+SNAVEL);});
   /* poten: elke voet staat stil op de bodem zolang hij erop steunt */
-  var voeten=[0,1].map(function(k){
+  var voeten=(nacht?[]:[0,1]).map(function(k){
     var u=f/2-k/2+.5, m=Math.floor(u), x=(u-m-.5)*2, w=zacht(-.42,.42,x), kant=k?1:-1;   // m: vorige stand, w: zwaai
     var pl=route((2*(m-.5)+k+meng(0,2,w)+.0)*STAP), zij=.15*kant, op=sin(PI*klem((x+.42)/.84,0,1)); op=op>0?Math.pow(op,.8):0;
     var va=pl[2]; return {p:[pl[0]-sin(va)*zij,DIEP+op*.86,pl[1]+cos(va)*zij],op:op,r:va,k:kant};
   });
-  return {t:t,s:s,f:f,F:F,Z:Z,q:q,hip:hip,lokaal:lokaal,richting:richting,hals:hals,kop:kop,K:K,O:O,Zk:Zk,punt:punt,voeten:voeten,gang:gang};
+  return {t:t,dh:nacht?-9:t-tHap,s:s,f:f,F:F,Z:Z,q:q,hip:hip,lokaal:lokaal,richting:richting,hals:hals,kop:kop,K:K,O:O,Zk:Zk,punt:punt,voeten:voeten,gang:gang};
 }
 
 /* ---------- Tekenvel: alle veren, schubben en blaadjes worden bij het starten met inkt getekend ---------- */
 var VB=2048,VH=1024,vel=document.createElement('canvas'); vel.width=VB; vel.height=VH;
 var c2=vel.getContext('2d'), rnd=toeval(77), INKT='#1F2A30';
 var VAK={romp:[8,8,496,240],vleugel:[520,8,752,304],hals:[8,264,496,112],kop:[1288,8,240,128],snavel:[1288,152,240,48],poot:[1288,216,240,48],
-  vis:[8,392,496,176],vin:[8,584,496,232],blad:[1544,8,240,240],bloem:[1800,8,240,176],oever:[0,832,2048,190]};
-var STAAL={wit:'#F7F8F6',grijs:'#A9B8C1',donker:'#26333A',riet:'#7F9A86',riet2:'#A9A878',riet3:'#5C7C72',sigaar:'#7B5338',druppel:'#ffffff',licht:'#D3DCE1'},si=0;
+  maan:[528,400,240,240],wolk0:[1304,400,352,150],wolk1:[1304,566,352,150],wolk2:[1672,400,352,150],kikker:[784,400,240,176],schors:[1040,400,240,240],vis:[8,392,496,176],vin:[8,584,496,232],blad:[1544,8,240,240],bloem:[1800,8,240,176],oever:[0,832,2048,190]};
+var STAAL={wit:'#F7F8F6',grijs:'#A9B8C1',donker:'#26333A',riet:'#7F9A86',riet2:'#A9A878',riet3:'#5C7C72',sigaar:'#7B5338',druppel:'#ffffff',licht:'#D3DCE1',goud:'#EBC23C',groen:'#6E9A48',groen2:'#517A3A',tak:'#7A6A58',tak2:'#9A8A74',tak3:'#5A4D42'},si=0;
 function vak(naam,fn){var v=VAK[naam];c2.save();c2.beginPath();c2.rect(v[0]-4,v[1]-4,v[2]+8,v[3]+8);c2.clip();c2.translate(v[0],v[1]);fn(v[2],v[3]);c2.restore();}
 for(var kl in STAAL){c2.fillStyle=STAAL[kl];c2.fillRect(520+si*32,328,32,32);VAK[kl]=[532+si*32,340,8,8];si++;}
 function lijn(x,y,x2,y2,b,kleur,krom){c2.strokeStyle=kleur;c2.lineWidth=b;c2.beginPath();c2.moveTo(x,y);var mx=(x+x2)/2-(y2-y)*(krom||0),my=(y+y2)/2+(x2-x)*(krom||0);c2.quadraticCurveTo(mx,my,x2,y2);c2.stroke();}
@@ -210,6 +218,34 @@ yield;vak('oever',function(B,H){                         // verre oever in dunne
   c2.globalAlpha=.8;c2.fillStyle='#6F8A97';var kx=B*.60;c2.fillRect(kx,H*.42,15,H*.58);c2.beginPath();c2.moveTo(kx-2,H*.43);c2.lineTo(kx+7.5,H*.06);c2.lineTo(kx+17,H*.43);c2.fill();c2.beginPath();c2.moveTo(kx+15,H*.62);c2.lineTo(kx+24,H*.52);c2.lineTo(kx+52,H*.52);c2.lineTo(kx+58,H*.62);c2.lineTo(kx+56,H);c2.lineTo(kx+15,H);c2.fill(); // kerkje
   c2.globalAlpha=.55;for(i=0;i<900;i++){x=rnd()*B;lijn(x,H+2,x+(rnd()-.5)*6,H-6-rnd()*13,1.2,'#4F6E77');}c2.globalAlpha=1;
 });
+yield;vak('maan',function(B,H){                          // volle maan met zijn vlekken
+  c2.fillStyle='#F4EFDD';c2.fillRect(-4,-4,B+8,H+8);
+  [[.36,.30,.15,.13],[.27,.47,.13,.17],[.55,.27,.10,.09],[.63,.38,.10,.09],[.73,.49,.075,.09],[.42,.55,.13,.09],[.34,.68,.10,.08],[.80,.32,.045,.055],[.55,.50,.08,.06]].forEach(function(m){
+    for(var i=0;i<7;i++){c2.globalAlpha=.115;c2.fillStyle='#8A93A0';c2.beginPath();c2.ellipse(B*(m[0]+(rnd()-.5)*.05),H*(m[1]+(rnd()-.5)*.05),B*m[2]*(.62+i*.075),H*m[3]*(.62+i*.075),rnd()*3,0,7);c2.fill();}});
+  for(var i=0;i<60;i++){var x=rnd()*B,y=rnd()*H,r=1+rnd()*4;c2.globalAlpha=.22;c2.fillStyle=i%2?'#fff':'#9AA2AA';c2.beginPath();c2.arc(x,y,r,0,7);c2.fill();}
+  c2.globalAlpha=.4;for(i=0;i<16;i++){var a=i*.393+.1;lijn(B*.46+cos(a)*8,H*.86+sin(a)*8,B*.46+cos(a)*(20+rnd()*34),H*.86+sin(a)*(20+rnd()*34),1.6,'#fff');}
+  c2.globalAlpha=.9;c2.fillStyle='#fff';c2.beginPath();c2.arc(B*.46,H*.86,6,0,7);c2.fill();c2.globalAlpha=1;
+});
+yield;vak('kikker',function(B,H){                        // links achterlijf, rechts snuit; boven rug, onder buik
+  var g=c2.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5F9440');g.addColorStop(.5,'#8DB857');g.addColorStop(.68,'#DDE5B4');g.addColorStop(1,'#F6F5DF');c2.fillStyle=g;c2.fillRect(-4,-4,B+8,H+8);
+  c2.fillStyle='#CFE08A';c2.fillRect(-4,-4,B+8,H*.07);
+  for(var i=0;i<26;i++){c2.globalAlpha=.8;c2.fillStyle='#35592A';c2.beginPath();c2.ellipse(rnd()*B*.9,H*(.13+rnd()*.4),5+rnd()*9,4+rnd()*6,rnd()*3,0,7);c2.fill();}
+  c2.globalAlpha=.9;lijn(B*.80,H*.60,B+4,H*.50,4,INKT,.06);c2.globalAlpha=1;
+});
+yield;vak('schors',function(B,H){                        // bast van de knotwilg
+  c2.fillStyle='#8C7F70';c2.fillRect(-4,-4,B+8,H+8);
+  for(var i=0;i<150;i++){var x=rnd()*B,y=rnd()*H;c2.globalAlpha=.35+rnd()*.4;lijn(x,y,x+18+rnd()*46,y+(rnd()-.5)*12,1.5+rnd()*4,['#4A4038','#B5A893','#6A5D50','#33302C'][i%4],(rnd()-.5)*.3);}
+  c2.globalAlpha=.35;for(i=0;i<30;i++){c2.fillStyle='#7E9A66';c2.beginPath();c2.ellipse(rnd()*B*.6,rnd()*H,10+rnd()*14,5+rnd()*7,0,0,7);c2.fill();}c2.globalAlpha=1;
+});
+
+for(var wi=0;wi<3;wi++){yield;vak('wolk'+wi,function(B,H){   // zachte, langgerekte wolken; ze staan later voor de maan
+  var i,k,K=[],x,y,q,g;
+  function pluk(x,y,q,a,rek,l){c2.save();c2.translate(x,y);c2.scale(rek,1);g=c2.createRadialGradient(0,0,0,0,0,q);g.addColorStop(0,'rgba('+l+','+l+','+l+','+a+')');g.addColorStop(.55,'rgba('+l+','+l+','+l+','+a*.55+')');g.addColorStop(1,'rgba('+l+','+l+','+l+',0)');c2.fillStyle=g;c2.beginPath();c2.arc(0,0,q,0,7);c2.fill();c2.restore();}
+  for(i=0;i<9;i++){var u=(i+.5)/9,h=sin(PI*u);K.push([B*(.13+.74*u)+(rnd()-.5)*16,H*(.60-.13*h*rnd()),H*(.09+.20*h*(.45+.55*rnd()))]);}   // bollen, in het midden hoger
+  for(i=0;i<34;i++){u=rnd();pluk(B*(.16+.68*u),H*(.64+rnd()*.12),H*(.05+.09*sin(PI*u)),.20,2.6,120);}                        // vlakke, donkere onderkant
+  for(k=0;k<9;k++)for(i=0;i<26;i++){var a=rnd()*2*PI,d=wortel(rnd()),w=K[k];x=w[0]+cos(a)*d*w[2]*1.25;y=w[1]+sin(a)*d*w[2]*.95;pluk(x,y,w[2]*(.24+.34*rnd()),.24,1.25,Math.round(klem(215-(y-(w[1]-w[2]))/w[2]*52,105,255)));}
+  for(i=0;i<16;i++){u=rnd();pluk(B*(.10+.80*u),H*(.34+rnd()*.42),H*(.03+.04*rnd()),.13,3.4,170);}                         // losse slierten
+});}
 
 /* ---------- Bouwen van vormen ---------- */
 var MAXV=26000, vb=new Float32Array(MAXV*9), ib=new Uint16Array(MAXV*6), nv=0, ni=0;
@@ -273,7 +309,7 @@ function reiger(S,t){
       buis([0,1,2,3].map(function(k){var l=n[1]*k/3;return [f[0]+cos(w)*l*c,f[1]+.03-l*s-(k?.01:0)-.05*v.op*k*k/9,f[2]+sin(w)*l*c];}),function(u){return .026*(1-.65*u);},5,'poot',.010,[-sin(w),0,cos(w)]);});
   });
   /* hals: vloeiende lijn door de wervels, met de slikbeweging */
-  var H=S.hals,P=[],m=34,sl=klem((t-tHap-3.75)/2.0,0,1),bult=sl>0&&sl<1?.075*sin(PI*sl):0;
+  var H=S.hals,P=[],m=34,sl=klem((S.dh-3.75)/2.0,0,1),bult=sl>0&&sl<1?.075*sin(PI*sl):0;
   for(i=0;i<=m;i++){var u=i/m*12,a=min(11,Math.floor(u)),x=u-a,p0=H[max(0,a-1)],p1=H[a],p2=H[a+1],p3=H[min(12,a+2)];
     P.push([0,1,2].map(function(k){return .5*(2*p1[k]+(p2[k]-p0[k])*x+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*x*x+(3*p1[k]-p0[k]-3*p2[k]+p3[k])*x*x*x);}));}
   function halsStraal(u){var g=(u-(1-sl))/.07;return .098+.24*Math.pow(1-u,2.6)+bult*Math.exp(-g*g);}
@@ -289,8 +325,9 @@ function reiger(S,t){
   var K=S.K,O=S.O,Zk=S.Zk,C=S.kop,KT=[[-.19,.01,.02,.02],[-.17,.055,.05,-.01],[-.10,.105,.085,-.01],[0,.128,.10,0],[.1,.120,.092,0],[.19,.092,.072,-.008],[.27,.066,.054,-.015]];
   function K3(x,y,z){return [C[0]+K[0]*x+O[0]*y+Zk[0]*z,C[1]+K[1]*x+O[1]*y+Zk[1]*z,C[2]+K[2]*x+O[2]*y+Zk[2]*z];}
   rooster(15,17,function(u,h,k){var x=meng(-.19,.27,u),r=tabel(KT,x);pt(k,K3(x,r[2]+r[0]*cos(h),r[1]*sin(h)),K3(x,r[2],0));},'kop',.015,true);
+  if(nacht&&wakker(t)<.5) [-1,1].forEach(function(z){rooster(6,9,function(u,h,k){var x=.118+.062*(u*2-1),r=.040*wortel(max(0,1-(u*2-1)*(u*2-1)))+.002;pt(k,K3(x,.022+r*cos(h),z*(.074+.55*r*abs(sin(h)))),K3(x,.022,0));},'licht',.008,true);});
   /* met een vis in de bek gaat de ondersnavel er achterlangs: de vis zit dan echt tussen de twee helften */
-  var op=q[15]*PI/180,dh=t-tHap,wijk=(Zk[2]>0?-1:1)*.30*zacht(0,.25,dh)*(1-zacht(3.45,3.75,dh));
+  var op=q[15]*PI/180,dh=S.dh,wijk=(Zk[2]>0?-1:1)*.30*zacht(0,.25,dh)*(1-zacht(3.45,3.75,dh));
   [[1,.052,.052,op*.4,-.004],[-1,.040,.046,-op*.6,-.024]].forEach(function(b){rooster(9,11,function(u,h,k){var x=u*SNAVEL,r=(1-u)*(1-.12*u)+.05,c=cos(h),y=b[4]*(1-u)-.010+(c*b[0]>0?c*b[1]*r:c*.010*r),ca=cos(b[3]),sa=sin(b[3]);
     var zij=b[0]<0?wijk*u:0;pt(k,K3(.24+x*ca-y*sa,x*sa+y*ca,b[2]*r*sin(h)+zij),K3(.24+x*ca,x*sa+b[4]*(1-u)-.01+b[0]*b[1]*r*.4,zij));},'snavel',.011,true);});
   /* kuif */
@@ -317,14 +354,76 @@ var V2=[[0,5.2,-.8,2.6],[tMis-12,5.4,-.8,2.8],[tMis-7,4.6,-.6,1.6],[tMis-3,3.4,-
 var SCHOOL=[[1.3,3.6,2.1,.8,1,2,0,.66],[.2,4.7,2.3,.7,1,1,2.1,.55],[-1.2,3.1,1.7,.9,1,2,4.0,.5],[1.8,5.6,1.6,.6,1,1,1.1,.7],[-2.6,5.0,2.4,.8,1,1,5.2,.6],[-.2,2.4,2.6,.5,1,1,3.3,.42]];
 function schoolPlek(i,t){
   var s=SCHOOL[i],a=2*PI*t/T*s[4]*(i%2?-1:1)+s[6],x=s[0]+s[2]*cos(a)+.35*sin(3*a+i),z=s[1]+s[3]*sin(a*s[5])+.2*cos(2*a),y=-.55-.12*sin(2*a+i);
-  [[tHap,D1],[tHap2,D2]].forEach(function(h){var d=t-h[0];if(d>0&&d<9){var dx=x-h[1][0],dz=z-h[1][2],r=wortel(dx*dx+dz*dz)+.3,k=1.3/(1+r)*(1-Math.exp(-d*5))*(1-zacht(3,9,d));x+=dx/r*k;z+=max(0,dz)/r*k;}});
+  if(!nacht)[[tHap,D1],[tHap2,D2]].forEach(function(h){var d=t-h[0];if(d>0&&d<9){var dx=x-h[1][0],dz=z-h[1][2],r=wortel(dx*dx+dz*dz)+.3,k=1.3/(1+r)*(1-Math.exp(-d*5))*(1-zacht(3,9,d));x+=dx/r*k;z+=max(0,dz)/r*k;}});
   return [x,y,z];
 }
-function zwem(fn,t,maat,slagen,extra){
-  var a=fn(t-.06),p=fn(t),b=fn(t+.06),dx=b[0]-a[0],dy=(b[1]-a[1])*.5,dz=b[2]-a[2],l=wortel(dx*dx+dy*dy+dz*dz),v=l/.12;
+function zwem(fn,t,maat,slagen,extra,hel){
+  var a=fn(t-.06),p=fn(t),b=fn(t+.06),dx=b[0]-a[0],dy=(b[1]-a[1])*(hel||.5),dz=b[2]-a[2],l=wortel(dx*dx+dy*dy+dz*dz),v=l/.12;
   if(l<1e-5){dx=-1;dy=dz=0;l=1;} var F=[dx/l,dy/l,dz/l],h=wortel(F[0]*F[0]+F[2]*F[2])||1,Zz=[-F[2]/h,0,F[0]/h];
-  vis(p,F,Zz,[0,1,0],maat,2*PI*t*slagen/T+(extra||0),.7+min(1.2,v*.5));
+  vis(p,F,Zz,hel?[-F[0]*F[1]/h,h,-F[2]*F[1]/h]:[0,1,0],maat,2*PI*t*slagen/T+(extra||0),.7+min(1.2,v*.5));
 }
+/* 's nachts: een vis springt in het maanlicht */
+var V3=[[0,-2.5,-.6,3.3],[10,-3.4,-.6,2.2],[17,-3.1,-.5,1.3],[tSprong-.5,-2.35,-.32,1.25],[tSprong,-2.0,0,1.25],[tSprong+1,-.75,0,1.3],[tSprong+1.5,-.35,-.35,1.35],[tSprong+5,.7,-.55,2.1],[tSprong+11,-.4,-.6,3.6],[T,-2.5,-.6,3.3]];
+function springvis(t){t=rest(t,T);var d=t-tSprong;return d>0&&d<1?[meng(-2.0,-.75,d),3.5*d*(1-d),meng(1.25,1.3,d)]:tabel(V3,t);}
+function vissenNacht(t){
+  for(var i=0;i<SCHOOL.length;i++) (function(i){zwem(function(x){return schoolPlek(i,rest(x,T));},t,SCHOOL[i][7],T*1.4|0,i);})(i);
+  zwem(springvis,t,.86,T*2|0,0,1.15);
+}
+/* kikkers: twee zwemmen rondjes, één zit op een blad, springt erin en klimt er weer op */
+var BLAD=[1.5,2.35], tPlons=11, tKlim=30, SPR=.62, SLAG=16;
+var KV=[[tPlons+SPR,.45,0,2.5],[14,-.35,0,2.75],[18,-.2,0,3.35],[22,1.0,0,3.5],[26,2.35,0,3.0],[tKlim-1,2.55,0,2.5],[tKlim,2.3,0,2.4]];
+function slagTijd(t,n){var x=t*n/T,m=Math.floor(x),f=x-m;return [(m+.3*f+.7*(1-Math.exp(-3.2*f))/.9592)/n*T,f];}   // zwemt met rukjes
+var RONDJE=[[-1.15,2.2,1.25,.55,2,0],[2.5,1.35,.95,.4,-2,2]];
+function kikkerPlek(i,t){
+  t=rest(t,T); var a,s;
+  if(i<2){s=RONDJE[i];a=2*PI*slagTijd(t,SLAG+i*2)[0]/T*s[4]+s[5];return [s[0]+s[2]*cos(a),0,s[1]+s[3]*sin(a)];}
+  var y=.125; a=t-tPlons; if(a>=0&&a<SPR){a/=SPR;return [meng(BLAD[0],KV[0][1],a),y*(1-a)+2.6*a*(1-a),meng(BLAD[1],KV[0][3],a)];}
+  a=t-tKlim; if(a>=0&&a<SPR){a/=SPR;return [meng(KV[6][1],BLAD[0],a),y*a+2.0*a*(1-a),meng(KV[6][3],BLAD[1],a)];}
+  if(t>tPlons&&t<tKlim) return tabel(KV,klem(slagTijd(t,SLAG)[0],KV[0][0],tKlim));
+  return [BLAD[0],y,BLAD[1]];
+}
+var KL=[[-.5,.02,.03],[-.42,.10,.13],[-.18,.17,.23],[.08,.18,.24],[.30,.145,.21],[.44,.075,.13],[.5,.015,.03]];
+function kikker(i,t){
+  var m=.46-.05*i,p=kikkerPlek(i,t),a=kikkerPlek(i,t-.05),b=kikkerPlek(i,t+.05),dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=wortel(dx*dx+dz*dz),zit=i===2&&(t<=tPlons||t>=tKlim+SPR),lucht=i===2&&!zit&&(t<tPlons+SPR||t>tKlim);
+  if(i===2){m=.5;if(zit||l<1e-4){dx=-1;dz=.12;l=1;dy=0;}}
+  var h=wortel(dx*dx+dz*dz)||1,he=zit?.42:lucht?Math.atan2(dy,h):.13,c=cos(he),s=sin(he),F=[dx/h*c,s,dz/h*c],Z=[-dz/h,0,dx/h],U=[-dx/h*s,c,-dz/h*s];
+  var f=slagTijd(rest(t,T),SLAG+(i<2?i*2:0))[1],v=zit?1:lucht?.05:f<.2?1-zacht(0,.2,f):zacht(.55,1,f); if(lucht) v=max(1-zacht(0,.12,t-(t<tKlim?tPlons:tKlim)),zacht(.5,.62,t-(t<tKlim?tPlons:tKlim)));
+  function L(x,y,z){return [0,1,2].map(function(k){return p[k]+m*(F[k]*x+U[k]*y+Z[k]*z)-(k===1&&!zit&&!lucht?.035:0);});}
+  rooster(13,15,function(u,h,k){var x=u-.5,r=tabel(KL,x);pt(k,L(x,r[0]*cos(h),r[1]*sin(h)),L(x,0,0));},'kikker',.012,true);
+  function bol(x,y,z,r,n,rand){rooster(6,9,function(u,h,k){var q=u*2-1,w=wortel(max(0,1-q*q))*r;pt(k,L(x+q*r,y+w*cos(h),z+w*sin(h)),L(x,y,z));},n,rand,true);}
+  var knip=sin(t*2.1+i*2)>.985||sin(t*3.3+i)>.99;
+  [-1,1].forEach(function(z){
+    bol(.27,.155,z*.125,.075,knip?'groen':'goud',.010);if(!knip){bol(.305,.165,z*.162,.043,'donker',0);bol(.325,.19,z*.185,.014,'wit',0);}
+    function poot(P,r,n){var Q=[];for(var j=0;j<P.length-1;j++)for(var k=0;k<4;k++)Q.push([0,1,2].map(function(o){return meng(P[j][o],P[j+1][o],k/4);}));Q.push(P[P.length-1]);buis(Q.map(function(q){return L(q[0],q[1],q[2]*z);}),r,6,n,.010,U);}
+    var o=zit?1:0,e=function(a,b){return meng(b,a,v);};
+    poot([[-.34,0,.10],[e(-.10,-.66),.10*o,e(.36,.22)],[e(-.46,-1.02),-.14*o,e(.27,.17)],[e(-.30,-1.36),-.20*o,e(.46,.27)]],function(u){return meng(.088,.030,Math.pow(u,.7))*m*(u>.93?1.9:1);},'groen');
+    poot(zit?[[.18,-.04,.15],[.20,-.20,.28],[.36,-.36,.27]]:lucht?[[.18,-.04,.15],[.36,-.10,.24],[.56,-.08,.2]]:[[.18,-.02,.15],[.12,-.06,.32],[-.08,-.06,.33]],function(u){return meng(.050,.024,u)*m*(u>.93?1.9:1);},'groen2');
+  });
+  if(zit){var kw=max(0,sin(t*9))*zacht(.2,.6,sin(2*PI*t/T*5+.4)); if(kw>.05) bol(.34,-.10,0,.05+.13*kw,'wit',.008);}   // kwaken
+}
+function kikkers(t){for(var i=0;i<3;i++) kikker(i,t);}
+/* wat niet beweegt wordt één keer gebouwd en daarna gekopieerd */
+var kast={};
+function vast(naam,fn){
+  var k=kast[naam],a=nv,b=ni,i; if(!k){fn();k=kast[naam]={v:vb.slice(a*9,nv*9),i:ib.slice(b,ni).map(function(x){return x-a;})};return;}
+  vb.set(k.v,nv*9);for(i=0;i<k.i.length;i++)ib[ni++]=k.i[i]+a;nv+=k.v.length/9;
+}
+function nest(){vast('nest',function(){
+  var r=toeval(21),i,k;
+  function krom(a,b,c,n){var P=[];for(var i=0;i<=n;i++){var x=i/n;P.push([0,1,2].map(function(k){return a[k]*(1-x)*(1-x)+2*b[k]*x*(1-x)+c[k]*x*x;}));}return P;}
+  /* knotwilg: gedraaide stam, dikke knot, dunne takken */
+  var P=[];for(i=0;i<=14;i++){var u=i/14;P.push([NX+.10*sin(u*4+.4)-.03,-.6+u*2.0,NZ+.04*sin(u*5)]);}
+  rooster(15,19,function(u,h,k){var p=P[Math.round(u*14)],w=.27+.16*Math.pow(1-u,3)+.15*zacht(.55,.86,u)-.30*zacht(.86,1,u)+.025*sin(h*5+u*3)+.018*sin(h*9-u*7);pt(k,[p[0]+cos(h)*w,p[1],p[2]+sin(h)*w],p);},'schors',.02,true);
+  rooster(11,19,function(u,h,k){var q=u*2-1,w=wortel(max(0,1-q*q))*(.50+.05*sin(h*4)+.04*sin(h*7+2)),y=1.30+q*.40;pt(k,[NX+.05+cos(h)*w,y,NZ+sin(h)*w*.85],[NX+.05,1.30,NZ]);},'schors',.02,true);
+  for(i=0;i<17;i++){var z=i%2?1:-1,x=.20+.30*r(),ho=.8+r()*1.5,wd=(.35+r()*.75)*z,a=[NX+.05+z*x,1.45+r()*.1,NZ-.12-r()*.2],e=[a[0]+wd,a[1]+ho*(i<6?.7:1),a[2]-.2-r()*.4];
+    var T1=krom(a,[a[0]+wd*.75,a[1]+ho*.35,a[2]-.1],e,7);buis(T1,function(u){return .030*(1-.86*u);},5,i%3?'tak':'tak3',.007,[0,0,1]);
+    for(k=0;k<2;k++){var q=T1[3+k*2],l=.22+r()*.3;buis(krom(q,[q[0]+z*l*.5*(k?1:-.4),q[1]+l*.4,q[2]],[q[0]+z*l*.7*(k?1:-.5),q[1]+l,q[2]],3),function(u){return .011*(1-.7*u);},4,'tak',.005,[0,0,1]);}}
+  /* nest: een kom van losse takken */
+  rooster(8,21,function(u,h,k){var w=meng(.42,.80,Math.pow(u,.6));pt(k,[NX+.10+cos(h)*w,1.60+u*.30,NZ+sin(h)*w*.62],[NX+.10,1.75,NZ]);},'schors',.02,true);
+  for(i=0;i<118;i++){var h=r()*2*PI,ly=r(),w=meng(.50,.90,Math.pow(ly,.6))+(r()-.5)*.08,d=.25+r()*.55,sc=(r()-.5)*.26,y=1.60+ly*.38,st=i%9===0?.26:0;
+    function om(g,o){return [NX+.10+cos(g)*(w+o),y+sc*(g-h),NZ+sin(g)*(w+o)*.62];}
+    buis([om(h-d,.02+st),om(h-d*.5,.01),om(h,0),om(h+d*.5,.01),om(h+d,.03+st*.6)],function(u){return .019*(1.1-abs(u-.4));},4,['tak','tak2','tak3'][i%3],.006,[0,1,0]);}
+});}
 function vissen(S,t){
   for(var i=0;i<SCHOOL.length;i++) (function(i){zwem(function(x){return schoolPlek(i,rest(x,T));},t,SCHOOL[i][7],T*1.4|0,i);})(i);
   zwem(function(x){return pad(V2,klem(x,0,T));},t,.66,T*2|0,0);
@@ -333,7 +432,7 @@ function vissen(S,t){
 }
 /* de gevangen vis zit in de snavel en glijdt daarna naar binnen; hij ligt achter de bovensnavel en voor de ondersnavel */
 function vangst(S,t){
-  var d=t-tHap; if(d<0||d>3.75) return;
+  var d=S.dh; if(d<0||d>3.75) return;
   var dr=zacht(2.45,2.95,d),gl=zacht(3.0,3.7,d),a=(1-dr)*PI*.46,K=S.K,O=S.O,Z=S.Zk,x=meng(.24+SNAVEL*.74,.10,gl),hop=.16*sin(PI*klem((d-2.5)/.6,0,1)),sp=(1-zacht(1.8,3,d))*sin(d*23)*.16,ac=(Z[2]>0?-1:1)*.115*(1-.75*gl);
   var P=[0,1,2].map(function(k){return S.kop[k]+K[k]*x+O[k]*(hop-.02)+Z[k]*ac;}),c=cos(a+sp),s=sin(a+sp);
   var F=[0,1,2].map(function(k){return -K[k]*c+O[k]*s;}),U=[0,1,2].map(function(k){return O[k]*c+K[k]*s;});
@@ -353,16 +452,17 @@ function riet(t){
   });
 }
 var LELIE=[[1.75,4.3,.30,.3],[2.15,3.75,.26,2.2],[1.35,4.75,.22,4.4],[2.5,3.1,.30,1.2],[2.05,3.05,.21,5.4],[3.0,2.2,.32,3.3],[-3.9,3.4,.34,.9],[-3.3,3.0,.27,3.9]];
+var LELIE_N=LELIE.concat([[BLAD[0],BLAD[1],.36,2.7],[.95,2.75,.24,.6]]);
 function lelies(t){
-  LELIE.forEach(function(l,i){var w=2*PI*t/T,x=l[0]+.05*sin(w*3+i),z=l[1]+.05*cos(w*4+i),a=l[3]+.12*sin(w*2+i),c=cos(a)*l[2],s=sin(a)*l[2],y=.012;
+  (nacht?LELIE_N:LELIE).forEach(function(l,i){var w=2*PI*t/T,x=l[0]+.05*sin(w*3+i),z=l[1]+.05*cos(w*4+i),a=l[3]+.12*sin(w*2+i),c=cos(a)*l[2],s=sin(a)*l[2],y=.012;
     los('blad',[x-c+s,y,z-s-c],[x+c+s,y,z+s-c],[x+c-s,y,z+s+c],[x-c-s,y,z-s+c],-1);});
   [[1.9,4.02,.17],[2.68,2.95,.16]].forEach(function(b,i){var x=b[0]+.05*sin(2*PI*t/T*3+(i?3:0)),z=b[1];los('bloem',[x-b[2],b[2]*1.38,z],[x+b[2],b[2]*1.38,z],[x+b[2],-.04,z],[x-b[2],-.04,z],-1);});
 }
 
 /* ---------- Kringen en druppels: vooraf uitgerekend uit de beweging zelf ---------- */
-var KRING=[],DRUP=[];
+var KRING_D=[],DRUP_D=[],KRING_N=[],DRUP_N=[];
 yield* (function*(){
-  var r=toeval(9),st=1/50,vorig=skelet(T-st),t,S,k,i;
+  var KRING=KRING_D,DRUP=DRUP_D,r=toeval(9),st=1/50,vorig=skelet(T-st),t,S,k,i;
   for(t=0;t<T-1e-6;t+=st){S=skelet(t);if(Math.round(t/st)%60===0)yield;
     for(k=0;k<2;k++){var a=vorig.voeten[k].p,b=S.voeten[k].p;
       if((a[1]<0)!==(b[1]<0)){var uit=b[1]>0;KRING.push([t,b[0],b[2],uit?.55:.95]);
@@ -374,7 +474,29 @@ yield* (function*(){
     vorig=S;}
   for(t=tVang+1;t<tVang+13;t+=2.7) KRING.push([t,S1.voeten[0].p[0],S1.voeten[0].p[2],.28]);
   SCHOOL.forEach(function(s,i){var q=rest(i*9.7+4,T),p=schoolPlek(i,q);KRING.push([q,p[0],p[2],.42]);});
+  /* en die van de nacht: kikkerslagen, de plons en de sprong van de vis */
+  yield; var N=KRING_N,E=DRUP_N,j;
+  function plons(t,p,n,ho){N.push([t,p[0],p[2],n/36]);for(var i=0;i<n;i++){var h=r()*2*PI,v=.2+r()*.8;E.push([t+r()*.07,p[0]+cos(h)*.06,.02,p[2]+sin(h)*.05,cos(h)*v,.5+ho*Math.pow(r(),1.4),sin(h)*v*.8,.25+.6*Math.pow(r(),2)]);}}
+  for(j=0;j<2;j++)for(k=0;k<SLAG+j*2;k++){q=k*T/(SLAG+j*2)+.12;p=kikkerPlek(j,q);N.push([q,p[0],p[2],.34]);}
+  for(k=0;k<SLAG;k++){q=k*T/SLAG+.12;if(q>tPlons+1.5&&q<tKlim-.3){p=kikkerPlek(2,q);N.push([q,p[0],p[2],.36]);}}
+  plons(tPlons+SPR,kikkerPlek(2,tPlons+SPR),44,2.2);plons(tKlim+.05,KV[6].slice(1),16,1);
+  plons(tSprong,springvis(tSprong),30,1.7);plons(tSprong+1,springvis(tSprong+1.001),60,2.4);
+  for(k=0;k<10;k++){q=tSprong+.12+k*.07;p=springvis(q);E.push([q,p[0],p[1]-.1,p[2],.3,0,0,.4+r()*.3]);}
+  SCHOOL.forEach(function(s,i){var q=rest(i*6.1+2,T),h=nacht,p;nacht=true;p=schoolPlek(i,q);nacht=h;N.push([q,p[0],p[2],.45]);});
 })();
+
+/* ---------- Dag en nacht: volgt de echte zon in Winterswijk (held.hgZon staat in de embed op de pagina) ---------- */
+/* waas, hemel laag, hemel hoog, licht op de dingen, diep water, glinstering */
+var LICHT={dag:[[.80,.86,.885],[.895,.925,.935],[.56,.69,.755],[1,1,1],[1,1,1],[1,1,1]],
+  schemer:[[.93,.81,.75],[.975,.86,.78],[.66,.65,.73],[.94,.82,.76],[.80,.74,.82],[1,.94,.87]],
+  avond:[[.36,.34,.46],[.66,.45,.43],[.17,.23,.37],[.52,.52,.68],[.45,.50,.66],[.86,.76,.80]],
+  nacht:[[.105,.155,.26],[.20,.29,.44],[.055,.095,.18],[.47,.54,.69],[.30,.38,.52],[.62,.74,.92]]};
+var LB=LICHT.dag, donker=0;
+/* wolken trekken 's nachts voorbij: [begin, hoogte t.o.v. de maan, halve breedte, halve hoogte, dichtheid, vorm]. Drie ervan schuiven voor de maan langs, dan wordt het donkerder */
+var WOLK=[[8.1,.10,2.6,1.30,1,0],[16.2,.04,2.2,1.12,.94,1],[.3,.16,2.8,1.36,1,2],[12.4,-1.55,2.3,.78,.55,1],[4.2,1.15,1.9,.66,.45,2],[20.6,-1.35,2.6,.80,.55,0]], BAAN=24, OMLOOP=3;
+function wolkX(w,k){return rest(w[0]+k/(T*OMLOOP)*BAAN,BAAN)-BAAN/2;}
+function dekking(k){var c=0;for(var i=0;i<3;i++){var w=WOLK[i];c+=w[4]*zacht(w[2]*.86,w[2]*.30,abs(wolkX(w,k)-MAAN[0]));}return min(1,c);}
+function lichtVan(d){var a=d<.5?LICHT.dag:LICHT.avond,b=d<.5?LICHT.schemer:LICHT.nacht,x=d<.5?zacht(0,.5,d):zacht(.5,1,d);return d<=0?LICHT.dag:a.map(function(k,i){return k.map(function(c,j){return meng(c,b[i][j],x);});});}
 
 /* ---------- Schilders (shaders) ---------- */
 function schilder(v,f){
@@ -388,11 +510,14 @@ function schilder(v,f){
 var PROJ='uniform vec4 M;uniform vec2 oog;vec4 proj(vec3 p){float d=oog.y-p.z;return vec4(M.x*d+M.y*p.x,M.z*d-M.w*(oog.x-p.y),d*1.0101-1.01,d);}';
 yield;var pVorm=schilder(PROJ+'layout(location=0)in vec3 a;layout(location=1)in vec3 b;layout(location=2)in vec2 c;layout(location=3)in float d;uniform float spiegel,rand;out vec3 P,N;out vec2 U;out float R;'+
  'void main(){vec3 p=a;R=d;N=b;U=c;if(rand>0.&&d>0.)p+=b*d*(.75+.45*sin(a.x*9.+a.y*13.)*sin(a.y*7.-a.z*11.))*rand;P=p;p.y*=spiegel;gl_Position=proj(p);}',
- PROJ+'uniform sampler2D vel;uniform float rand,deel,t,spiegel,mist;uniform vec4 masker;uniform vec2 maat;in vec3 P,N;in vec2 U;in float R;out vec4 k;'+
+ PROJ+'uniform sampler2D vel;uniform float rand,deel,t,spiegel,nacht,dek;uniform vec3 dicht,licht,maanp;uniform vec4 masker;uniform vec2 maat;in vec3 P,N;in vec2 U;in float R;out vec4 k;'+
  'void main(){if(deel>0.&&P.y<0.&&R>=0.)discard;if(deel<0.&&P.y>.02)discard;'+
  'vec3 n=normalize(N),o=vec3(0.,oog.x,oog.y)-P;o.y*=1.;float d=oog.y-P.z;'+
- 'vec3 dicht=vec3(.80,.86,.885);float ver=smoothstep(14.,30.,d);'+
- 'if(rand>0.){if(R<=0.||dot(n,o)>0.)discard;k=vec4(mix(vec3(.10,.145,.17),dicht,ver*.8),1.);return;}'+
+ 'if(R<-2.5&&R>-3.5){vec2 q=(U*vec2(2048.,1024.)-vec2(648.,520.))/120.;float r=length(q),s=1.-smoothstep(.235,.243,r);vec3 m=texture(vel,vec2(648.,520.)/vec2(2048.,1024.)+q*vec2(480./2048.,480./1024.)).rgb*(1.02-.9*r*r);'+
+ 'float g=(.34*exp(-max(r-.24,0.)*9.)+.16*exp(-max(r-.24,0.)*3.2))*smoothstep(1.,.55,r);float a=max(s,g);g*=1.-.55*dek;a=max(s,g);k=vec4(mix(vec3(.72,.80,.95)*g,m,s),a)*nacht;return;}'+
+ 'if(R<-3.5){vec4 o=texture(vel,U);float lt=o.r/max(o.a,.01),a=smoothstep(.0,.95,o.a)*(-R-4.)*nacht;vec2 q=gl_FragCoord.xy/maat;a*=mix(1.,smoothstep(masker.x,masker.y,q.x),masker.z);float f=exp(-length((q-maanp.xy)*vec2(maat.x/maat.y,1.))/maanp.z);vec3 w=mix(vec3(.05,.075,.135),vec3(.15,.20,.31),smoothstep(.45,.95,lt));w+=vec3(.42,.46,.52)*f*(.25+.75*(1.-smoothstep(.3,1.,o.a)))*(.45+.7*lt);k=vec4(w*a*.94,a*.94);return;}'+
+ 'float ver=smoothstep(14.,30.,d);'+
+ 'if(rand>0.){if(R<=0.||dot(n,o)>0.)discard;k=vec4(mix(vec3(.10,.145,.17)*(1.-.62*nacht),dicht,ver*.8),1.);return;}'+
  'vec4 c=texture(vel,U);if(c.a<.06)discard;c.rgb/=c.a;'+
  'if(R>=0.){if(dot(n,o)<0.)n=-n;'+
  'float l=dot(n,normalize(vec3(-.55,.8,.5))),s=smoothstep(-.25,.45,l);'+
@@ -401,11 +526,14 @@ yield;var pVorm=schilder(PROJ+'layout(location=0)in vec3 a;layout(location=1)in 
  'float w=sin(P.x*7.+t*12.+sin(P.z*6.-t*7.))*sin(P.x*4.-P.y*8.-t*9.+sin(P.x*5.+t*5.)*1.5);'+ // lichtvlekken van het water op de buik
  'c.rgb+=vec3(.16,.19,.18)*smoothstep(.35,.95,w)*smoothstep(.15,-.7,n.y)*smoothstep(3.2,.4,P.y);'+
  'c.rgb+=.05*pow(max(l,0.),6.);}'+
+ 'c.rgb*=R<-1.5?licht*mix(1.,.62,nacht):licht;'+
+ 'if(nacht>0.&&R>=0.)c.rgb+=vec3(.34,.38,.44)*nacht*c.rgb*smoothstep(.2,.95,dot(n,normalize(vec3(-.75,.62,.15))))*1.5;'+   // maanlicht langs de rand
+ 'if(nacht>0.&&R<-1.5){vec2 q=U*vec2(2048.,1024.);vec2 a=(q-vec2(1267.,990.))/vec2(5.,8.),b=(q-vec2(1284.,992.))/vec2(4.,6.),e=(q-vec2(1236.,905.))/3.5;c.rgb+=vec3(1.,.66,.26)*nacht*(exp(-dot(a,a))+.8*exp(-dot(b,b))+.7*exp(-dot(e,e)));}'+   // licht in het kerkje
  'c.rgb=mix(c.rgb,dicht,ver*(R<-1.5?0.:.75));'+
  'float a=c.a;if(R<-1.5){vec2 q=gl_FragCoord.xy/maat;a*=mix(1.,smoothstep(masker.x,masker.y,q.x),masker.z);}'+
  'k=vec4(c.rgb*a,a);}');
 yield;var pWater=schilder('layout(location=0)in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}',
- 'uniform vec4 M,masker;uniform vec2 oog,maat,css;uniform float t,Yh,s0,X0,band;uniform sampler2D golf,boven,onder;uniform vec4 kring[14];uniform int nk;uniform vec4 poten;uniform float rondes;out vec4 k;'+
+ 'uniform vec4 M,masker;uniform vec2 oog,maat,css;uniform float t,Yh,s0,X0,band;uniform vec3 waas,h1,h2,diepK,glans,maan;uniform sampler2D golf,boven,onder;uniform vec4 kring[14];uniform int nk;uniform vec4 poten;uniform float rondes;out vec4 k;'+
  'vec2 helling(vec2 p){vec2 q=p+vec2(0.,.0);float r=t;'+
  'vec2 g=(texture(golf,q*vec2(.13,.17)+vec2(3.,1.)*r).xy-.5)*1.1;'+
  'g+=(texture(golf,q.yx*vec2(.31,.27)+vec2(-2.,5.)*r).yx-.5)*.75;'+
@@ -420,32 +548,33 @@ yield;var pWater=schilder('layout(location=0)in vec2 a;void main(){gl_Position=v
  'h+=hk*.62;'+
  'float diep=smoothstep(26.,3.6,d);'+
  'vec2 off=vec2(h.x*.9,h.y*1.5)*vec2(1.,-1.);'+
- 'vec3 hemel=mix(vec3(.895,.925,.935),vec3(.56,.69,.755),smoothstep(30.,6.,d+h.y*7.));'+
+ 'vec3 hemel=mix(h1,h2,smoothstep(30.,6.,d+h.y*7.));'+
  'float hel=h.y+.45*h.x;'+
- 'vec3 kleur=mix(vec3(.265,.455,.545),vec3(.075,.235,.335),smoothstep(15.,4.5,d));'+
- 'kleur=mix(kleur,vec3(.13,.36,.43),.45*smoothstep(-.1,.35,h.x-h.y)*diep);'+
+ 'vec3 kleur=mix(vec3(.265,.455,.545)*diepK,vec3(.075,.235,.335)*diepK,smoothstep(15.,4.5,d));'+
+ 'kleur=mix(kleur,vec3(.13,.36,.43)*diepK,.45*smoothstep(-.1,.35,h.x-h.y)*diep);'+
  /* bodem met lichtnet */
- 'float zicht=smoothstep(13.5,6.,d);float n=net(p*1.15+h*.5);kleur+=vec3(.18,.27,.25)*n*zicht*.55;'+
+ 'float zicht=smoothstep(13.5,6.,d);float n=net(p*1.15+h*.5);kleur+=vec3(.18,.27,.25)*diepK*n*zicht*.55;'+
  /* wat onder water zit: vissen, poten */
  'vec2 br=h*vec2(.020,.026)*(s0/90.)*vec2(90./css.x*10.,90./css.y*10.)*.55;vec4 o=texture(onder,uv+br);'+
  'vec4 sch=texture(onder,uv+br+vec2(.0,34./css.y*s0/90.*(10./d)));kleur*=1.-.30*sch.a*zicht;'+
- 'vec3 vk=o.rgb*mix(vec3(.62,.80,.84),vec3(.92,.98,.95),zicht)+vec3(.15,.2,.17)*n*o.a;kleur=mix(kleur,vk,0.)*(1.-o.a*.86)+vk*.86;'+
+ 'vec3 vk=o.rgb*mix(vec3(.62,.80,.84),vec3(.92,.98,.95),zicht)+vec3(.15,.2,.17)*diepK*n*o.a;kleur=mix(kleur,vk,0.)*(1.-o.a*.86)+vk*.86;'+
  /* weerspiegeling */
  'float fr=mix(.90,.20,smoothstep(17.,4.2,d));fr=clamp(fr+hel*.75,.05,.96);'+
  'vec4 b=texture(boven,uv+off*vec2(34./css.x,46./css.y)*(s0/90.)*(8./d+.25));vec3 sp=hemel*(1.-b.a)+b.rgb*vec3(.86,.92,.96);'+
  'vec3 c=mix(kleur,sp,mix(fr,max(fr,.62),b.a*smoothstep(3.,9.,d)));'+
  /* glinstering en inktlijntjes op de golven */
- 'float g=smoothstep(.20,.42,hel+.12*h.x)*smoothstep(60.,14.,d);c=mix(c,vec3(.96,.985,.99),g*.50);'+
+ 'float g=smoothstep(.20,.42,hel+.12*h.x)*smoothstep(60.,14.,d);c=mix(c,vec3(.96,.985,.99)*glans,g*(.50-.26*maan.y));'+
  'float dl=smoothstep(.16,.36,-hel)*smoothstep(40.,8.,d);c=mix(c,c*vec3(.55,.68,.76),dl*.55);'+
- 'float kl=length(hk);c=mix(c,vec3(.97,.99,1.),smoothstep(.10,.5,dot(hk,normalize(vec2(-.5,-.8))))*.75);c*=1.-.32*smoothstep(.10,.5,dot(hk,normalize(vec2(.5,.8))));'+
- 'c=mix(c,vec3(1.),clamp(schuim,0.,.85));'+
+ 'float kl=length(hk);c=mix(c,vec3(.97,.99,1.)*glans,smoothstep(.10,.5,dot(hk,normalize(vec2(-.5,-.8))))*.75);c*=1.-.32*smoothstep(.10,.5,dot(hk,normalize(vec2(.5,.8))));'+
+ 'if(maan.y>0.){float w=(X-maan.x)/(s0*(.30+.34*dy/s0)),q=exp(-w*w);c+=vec3(.86,.90,.94)*maan.y*q*(.10+.95*smoothstep(-.02,.30,hel+.10*sin(p.y*9.+p.x*2.)))*(.42+.58*smoothstep(3.,20.,d));}'+   // de baan van de maan op het water
+ 'c=mix(c,glans,clamp(schuim,0.,.85));'+
  /* randje water om de poten */
- 'for(int i=0;i<2;i++){vec2 q=i==0?poten.xy:poten.zw;if(q.x>90.)continue;float r=length((p-q)*vec2(1.,.9));c=mix(c,vec3(.98),.8*smoothstep(.030,.0,abs(r-.075-.012*sin(t*400.+atan(p.y-q.y,p.x-q.x)*3.))));c*=1.-.35*smoothstep(.2,.05,r);}'+
- 'float oever=smoothstep(dMax,dMax*.45,d);c=mix(vec3(.80,.86,.885),c,.25+.75*oever);'+
+ 'for(int i=0;i<2;i++){vec2 q=i==0?poten.xy:poten.zw;if(q.x>90.)continue;float r=length((p-q)*vec2(1.,.9));c=mix(c,vec3(.98)*glans,.8*smoothstep(.030,.0,abs(r-.075-.012*sin(t*400.+atan(p.y-q.y,p.x-q.x)*3.))));c*=1.-.35*smoothstep(.2,.05,r);}'+
+ 'float oever=smoothstep(dMax,dMax*.45,d);c=mix(waas,c,.25+.75*oever);'+
  'float li=smoothstep(masker.x,masker.y,uv.x),bo=smoothstep(band-54.,band+26.,Y);float a=mix(1.,mix(bo,1.,li),masker.z);'+
  'k=vec4(c*a,a);}');
 yield;var pDrup=schilder(PROJ+'layout(location=0)in vec4 a;uniform float schaal,spiegel;out float w;void main(){vec3 p=a.xyz;p.y*=spiegel;gl_Position=proj(p);gl_PointSize=max(2.,a.w*schaal/gl_Position.w);w=a.w;}',
- 'in float w;out vec4 k;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float a=smoothstep(1.,.6,r);vec3 c=mix(vec3(.95,.98,.99),vec3(.45,.62,.71),smoothstep(.35,1.,r)*smoothstep(-.4,.5,p.y));c=mix(c,vec3(1.),smoothstep(.35,.0,length(p-vec2(-.3,-.35))));k=vec4(c*a,a);}');
+ 'in float w;uniform vec3 glans;out vec4 k;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float a=smoothstep(1.,.6,r);vec3 c=mix(vec3(.95,.98,.99),vec3(.45,.62,.71),smoothstep(.35,1.,r)*smoothstep(-.4,.5,p.y));c=mix(c,vec3(1.),smoothstep(.35,.0,length(p-vec2(-.3,-.35))));c*=glans;k=vec4(c*a,a);}');
 if(!pVorm||!pWater||!pDrup) return;
 
 yield;
@@ -473,12 +602,14 @@ var vaoW=gl.createVertexArray(),bufW=gl.createBuffer();gl.bindVertexArray(vaoW);
 var vaoD=gl.createVertexArray(),bufD=gl.createBuffer(),db=new Float32Array(400*4);gl.bindVertexArray(vaoD);gl.bindBuffer(gl.ARRAY_BUFFER,bufD);gl.bufferData(gl.ARRAY_BUFFER,db.byteLength,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
 
 /* ---------- Plek op de pagina ---------- */
-var W=0,H=0,s0,X0,Yh,Bnd,mask,OOG=[1.35,12],scherp=1,bw,bh,hw,hh;
+var W=0,H=0,s0,X0,Yh,Bnd,mask,OOG=[1.35,12],scherp=1,bw,bh,hw,hh,MAAN=[0,0,1];
 function meet(){
   var a=doek.getBoundingClientRect(),b=water.getBoundingClientRect(),w=a.width,h=a.height; if(!w||!h) return;
   var tekst=held.querySelector('.hero-block'),kaart=held.querySelector('.ai-search-wrap')||tekst; Bnd=b.top-a.top;
   if(w>=992&&tekst){ var l=kaart.getBoundingClientRect().right-a.left+14, ruim=w-l; s0=klem(ruim/6.35,66,112); X0=max(l+3.12*s0,min(w-3.3*s0,l+ruim*.5)); Yh=Bnd-s0*1.42; mask=[(l-160)/w,(l+90)/w,1]; }
   else { s0=klem(w/7,44,74); X0=w>640?w-3.7*s0:w*.505; Yh=Bnd+(w>640?26:66)-s0*OOG[0]; mask=[0,1,0]; }
+  var ruimte=(Yh-(held.getBoundingClientRect().top-a.top))/s0;   // lucht boven de einder, in maten van de reiger
+  MAAN=w>=992?[-1.75,min(4.9,ruimte-1.75),.58]:w>640?[-2.0,3.5,.55]:[-2.05,3.35,.47];
   var dpr=min(window.devicePixelRatio||1,w<700?2:1.5)*scherp;
   W=w;H=h;bw=Math.round(w*dpr);bh=Math.round(h*dpr);
   if(doek.width!==bw||doek.height!==bh){doek.width=bw;doek.height=bh;}
@@ -491,40 +622,44 @@ function meet(){
 
 /* ---------- Eén beeld tekenen ---------- */
 function teken(t){
-  if(!W) return; t=rest(t,T); var S=skelet(t),M=[2*X0/W-1,2*s0*OOG[1]/W,1-2*Yh/H,2*s0*OOG[1]/H],delen={},o,i;
+  if(!W) return; var wk=t; t=rest(t,T); var S=skelet(t),M=[2*X0/W-1,2*s0*OOG[1]/W,1-2*Yh/H,2*s0*OOG[1]/H],delen={},o,i;
   nv=ni=0;
   function groep(n,fn){o=ni;fn();delen[n]=[o,ni-o];}
   groep('oever',function(){var z=-60,sch=72/OOG[1]/s0,x0=-X0*sch,x1=(W-X0)*sch,x=max(W,1300)*sch/2,m=(x0+x1)/2,h=max(4.6,x*2*190/2048*.8);los('oever',[m-x,h,z],[m+x,h,z],[m+x,0,z],[m-x,0,z],-2);});
-  groep('riet',function(){riet(t);}); groep('reiger',function(){reiger(S,t);vangst(S,t);}); groep('vis',function(){vissen(S,t);}); groep('lelie',function(){lelies(t);});
+  if(nacht) groep('maan',function(){var v=90/OOG[1],r=MAAN[2]/.24*v,x=MAAN[0]*v,y=OOG[0]+MAAN[1]*v,z=OOG[1]-90;los('maan',[x-r,y+r,z],[x+r,y+r,z],[x+r,y-r,z],[x-r,y-r,z],-3);
+    WOLK.forEach(function(w,i){var v=(88-i)/OOG[1],x=wolkX(w,wk)*v,y=OOG[0]+(MAAN[1]+w[1]*MAAN[2]/.58)*v,b=w[2]*v,h=w[3]*v,z=OOG[1]-88+i;los('wolk'+w[5],[x-b,y+h,z],[x+b,y+h,z],[x+b,y-h,z],[x-b,y-h,z],-4-w[4]);});});
+  groep('riet',function(){riet(t);}); groep('reiger',function(){reiger(S,t);if(nacht)nest();else vangst(S,t);}); groep('vis',function(){if(nacht){vissenNacht(t);kikkers(t);}else vissen(S,t);}); groep('lelie',function(){lelies(t);});
   gl.bindVertexArray(vaoV);gl.bindBuffer(gl.ARRAY_BUFFER,bufV);gl.bufferSubData(gl.ARRAY_BUFFER,0,vb,0,nv*9);gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,0,ib,0,ni);
   /* druppels */
-  var nd=0;for(i=0;i<DRUP.length&&nd<400;i++){var q=DRUP[i],a=rest(t-q[0],T);if(a<2.2){var y=q[2]+q[5]*a-2.5*a*a;if(y>-.02){db[nd*4]=q[1]+q[4]*a;db[nd*4+1]=y;db[nd*4+2]=q[3]+q[6]*a;db[nd*4+3]=q[7];nd++;}}}
+  var nd=0,DRUP=nacht?DRUP_N:DRUP_D,KRING=nacht?KRING_N:KRING_D;for(i=0;i<DRUP.length&&nd<400;i++){var q=DRUP[i],a=rest(t-q[0],T);if(a<2.2){var y=q[2]+q[5]*a-2.5*a*a;if(y>-.02){db[nd*4]=q[1]+q[4]*a;db[nd*4+1]=y;db[nd*4+2]=q[3]+q[6]*a;db[nd*4+3]=q[7];nd++;}}}
   gl.bindBuffer(gl.ARRAY_BUFFER,bufD);gl.bufferSubData(gl.ARRAY_BUFFER,0,db,0,nd*4);
   /* kringen: de sterkste 14 */
   var kr=[];for(i=0;i<KRING.length;i++){a=rest(t-KRING[i][0],T);if(a<6.5)kr.push([KRING[i][1],KRING[i][2],a,KRING[i][3]*(1-zacht(4.5,6.5,a))]);}
   kr.sort(function(a,b){return b[3]*Math.exp(-b[2]*.6)-a[3]*Math.exp(-a[2]*.6);});kr=kr.slice(0,14);
   var kf=new Float32Array(56);kr.forEach(function(k,i){kf.set(k,i*4);});
 
+  var nk=nacht?zacht(.5,.75,donker):0,dk=nacht?dekking(wk):0,L=LB;if(dk)L=LB.map(function(k,i){var f=1-dk*nk*[.30,.34,.30,.46,.34,.40][i];return k.map(function(c){return c*f;});});   // wolk voor de maan: minder licht
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
   function vormen(spiegel,deel,lijst,b,h){
-    gl.useProgram(pVorm.p);var u=pVorm.u;gl.bindVertexArray(vaoV);gl.uniform4fv(u.M,M);gl.uniform2fv(u.oog,OOG);gl.uniform1i(u.vel,0);gl.uniform1f(u.spiegel,spiegel);gl.uniform1f(u.deel,deel);gl.uniform1f(u.t,t/T*2*PI);gl.uniform2f(u.maat,b,h);gl.uniform4f(u.masker,mask[0],mask[1],mask[2],0);
-    lijst.forEach(function(n){var d=delen[n];if(!d[1])return;if(n!=='oever'&&n!=='lelie'){gl.uniform1f(u.rand,1);gl.drawElements(gl.TRIANGLES,d[1],gl.UNSIGNED_SHORT,d[0]*2);}gl.uniform1f(u.rand,0);gl.drawElements(gl.TRIANGLES,d[1],gl.UNSIGNED_SHORT,d[0]*2);});
+    gl.useProgram(pVorm.p);var u=pVorm.u;gl.bindVertexArray(vaoV);gl.uniform4fv(u.M,M);gl.uniform2fv(u.oog,OOG);gl.uniform1i(u.vel,0);gl.uniform1f(u.spiegel,spiegel);gl.uniform1f(u.deel,deel);gl.uniform1f(u.t,t/T*2*PI);gl.uniform2f(u.maat,b,h);gl.uniform4f(u.masker,mask[0],mask[1],mask[2],0);gl.uniform1f(u.nacht,nk);gl.uniform1f(u.dek,dk);gl.uniform3f(u.maanp,(X0+MAAN[0]*s0)/W,spiegel<0?(H-Yh-MAAN[1]*s0)/H:1-(Yh-MAAN[1]*s0)/H,1.5*s0/H);gl.uniform3fv(u.dicht,L[0]);gl.uniform3fv(u.licht,deel<0?L[3].map(function(c){return meng(c,1,.45);}):L[3]);
+    lijst.forEach(function(n){var d=delen[n];if(!d||!d[1])return;if(n!=='oever'&&n!=='lelie'&&n!=='maan'){gl.uniform1f(u.rand,1);gl.drawElements(gl.TRIANGLES,d[1],gl.UNSIGNED_SHORT,d[0]*2);}gl.uniform1f(u.rand,0);gl.drawElements(gl.TRIANGLES,d[1],gl.UNSIGNED_SHORT,d[0]*2);});
   }
-  gl.bindFramebuffer(gl.FRAMEBUFFER,spiegelF);gl.viewport(0,0,hw,hh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);vormen(-1,1,['oever','riet','reiger'],hw,hh);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,spiegelF);gl.viewport(0,0,hw,hh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);vormen(-1,1,nacht?['maan','oever','riet','reiger','vis']:['oever','riet','reiger'],hw,hh);
   gl.bindFramebuffer(gl.FRAMEBUFFER,onderF);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);vormen(1,-1,['vis','reiger','riet'],hw,hh);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,bw,bh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  vormen(1,1,['oever'],bw,bh);
+  vormen(1,1,['maan','oever'],bw,bh);
   gl.disable(gl.DEPTH_TEST);gl.useProgram(pWater.p);var u=pWater.u;gl.bindVertexArray(vaoW);
   gl.uniform4f(u.masker,mask[0],mask[1],mask[2],0);gl.uniform2fv(u.oog,OOG);gl.uniform2f(u.maat,bw,bh);gl.uniform2f(u.css,W,H);gl.uniform1f(u.t,t/T);gl.uniform1f(u.Yh,Yh);gl.uniform1f(u.s0,s0);gl.uniform1f(u.X0,X0);gl.uniform1f(u.band,Bnd);
+  gl.uniform3fv(u.waas,L[0]);gl.uniform3fv(u.h1,L[1]);gl.uniform3fv(u.h2,L[2]);gl.uniform3fv(u.diepK,L[4]);gl.uniform3fv(u.glans,L[5]);gl.uniform3f(u.maan,X0+MAAN[0]*s0,nk*(1-.88*dk),0);
   gl.uniform1i(u.golf,1);gl.uniform1i(u.boven,2);gl.uniform1i(u.onder,3);gl.uniform4fv(u.kring,kf);gl.uniform1i(u.nk,kr.length);
   var pa=poot(S,0),pb=poot(S,1);gl.uniform4f(u.poten,pa[0],pa[1],pb[0],pb[1]);
   gl.drawArrays(gl.TRIANGLES,0,3);
-  gl.enable(gl.DEPTH_TEST);vormen(1,1,['lelie','riet','reiger'],bw,bh);
-  if(nd){gl.useProgram(pDrup.p);gl.bindVertexArray(vaoD);gl.uniform4fv(pDrup.u.M,M);gl.uniform2fv(pDrup.u.oog,OOG);gl.uniform1f(pDrup.u.spiegel,1);gl.uniform1f(pDrup.u.schaal,.075*s0*OOG[1]*bw/W);gl.drawArrays(gl.POINTS,0,nd);}
+  gl.enable(gl.DEPTH_TEST);vormen(1,1,nacht?['lelie','riet','reiger','vis']:['lelie','riet','reiger'],bw,bh);
+  if(nd){gl.useProgram(pDrup.p);gl.uniform3fv(pDrup.u.glans,L[5]);gl.bindVertexArray(vaoD);gl.uniform4fv(pDrup.u.M,M);gl.uniform2fv(pDrup.u.oog,OOG);gl.uniform1f(pDrup.u.spiegel,1);gl.uniform1f(pDrup.u.schaal,.075*s0*OOG[1]*bw/W);gl.drawArrays(gl.POINTS,0,nd);}
 }
 /* waar een poot door het wateroppervlak gaat */
 function poot(S,i){
-  var v=S.voeten[i],f=v.p; if(f[1]>-.03) return [99,99];
+  if(nacht) return [99,99]; var v=S.voeten[i],f=v.p; if(f[1]>-.03) return [99,99];
   var h=S.lokaal(-.02,.08,v.k*.17),dx=f[0]-h[0],dy=f[1]+.03-h[1],dz=f[2]-h[2],d=wortel(dx*dx+dy*dy+dz*dz),D=min(d,2.238),a=(1-1.5376+D*D)/(2*D),o=wortel(max(0,1-a*a));
   var kx=h[0]+dx/d*a-S.F[0]*o,ky=h[1]+dy/d*a,kz=h[2]+dz/d*a-S.F[2]*o,x=(0-f[1])/(ky-f[1]);return [meng(f[0],kx,x),meng(f[2],kz,x)];
 }
@@ -539,13 +674,37 @@ function lus(nu){
   vorige=nu;teken(klok);beeld=requestAnimationFrame(lus);
 }
 function start(){if(!beeld&&!rustig&&!doek.dataset.test)beeld=requestAnimationFrame(lus);}
-yield;meet();klok=rustig?tVang+2.4:0;teken(klok);doek.classList.add('aan');held.dataset.visser='loopt'+(rustig?', stilstaand beeld (minder beweging)':'');
+/* de stand van de zon: elke halve minuut kijken. Rond de schemering wisselt het beeld van dag naar nacht of terug */
+function rgb(a,b,x){return 'rgb('+a.map(function(c,i){return Math.round(meng(c,b[i],x));})+')';}
+function lucht(){
+  LB=lichtVan(donker); held.classList.toggle('nacht',nacht);
+  var x=zacht(0,.5,donker),y=zacht(.5,1,donker),st=held.style;
+  st.backgroundImage=donker>0&&!nacht?'linear-gradient(135deg,'+rgb([246,246,246],[247,236,230],x)+','+rgb([227,235,239],[245,219,203],x)+')':'';
+  ['--lucht1','--lucht2','--lucht3'].forEach(function(n,i){st.setProperty(n,rgb([[24,32,58],[44,48,80],[128,84,92]][i],[[7,14,30],[13,26,50],[32,52,86]][i],y));});
+}
+var keuze=null, knop=null;                        // keuze: de bezoeker wil met de knop zelf dag (0) of nacht (1) zien
+function echt(){return held.hgZon?held.hgZon():0;}
+function stand(){return keuze===null?echt():keuze;}
+/* kleine knop met maan of zon, naast de pauzeknop */
+function knopNaam(){if(!knop)return;var n=stand()>=.5,s=n?'Dag bekijken':'Nacht bekijken';knop.setAttribute('aria-label',s);knop.title=s;
+  knop.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(n?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';}
+function maakKnop(){var bij=water.querySelector(':scope > .w-embed:last-child');if(!bij||bij.contains(doek))return;
+  knop=document.createElement('button');knop.type='button';knop.className='hg-maan-knop';bij.insertBefore(knop,bij.firstChild);
+  knop.onclick=function(){var w=stand()>=.5?0:1;keuze=(echt()>=.5)===(w===1)?null:w;knopNaam();zon();};knopNaam();}
+function zon(direct){knopNaam();
+  var d=stand(),n=d>=.5; if(d===donker&&n===nacht&&!direct) return;
+  function zet(){donker=stand();nacht=donker>=.5;lucht();meet();if(rustig)klok=nacht?tSprong+2.6:tVang+2.4;teken(klok);}
+  if(direct||n===nacht||rustig) return zet();
+  doek.classList.remove('aan');setTimeout(function(){zet();doek.classList.add('aan');},800);   // even wegdraaien, dan staat hij op zijn nest (of weer in het water)
+}
+setInterval(function(){if(!document.hidden)zon();},30000);
+yield;meet();zon(true);maakKnop();doek.classList.add('aan');held.dataset.visser='loopt'+(rustig?', stilstaand beeld (minder beweging)':'');
 if('ResizeObserver' in window) new ResizeObserver(function(){meet();teken(klok);}).observe(held);
 if('IntersectionObserver' in window) new IntersectionObserver(function(e){zichtbaar=e[e.length-1].isIntersecting;start();}).observe(doek);
-document.addEventListener('visibilitychange',start);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)zon();start();});window.addEventListener('hashchange',function(){zon();});
 new MutationObserver(start).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 doek.addEventListener('webglcontextlost',function(e){terug('WebGL gestopt: '+(e.statusMessage||'geen reden'));zichtbaar=false;});
-doek.hgVisser={teken:function(t){klok=t;teken(t);},T:T,tHap:tHap,tMis:tHap2,tKijk:tKijk,info:function(){return {skelet:skelet,nv:nv,ni:ni,D1:D1,D2:D2,W:W,H:H,s0:s0,X0:X0,Yh:Yh,Bnd:Bnd,kringen:KRING.length,druppels:DRUP.length};}};
+doek.hgVisser={zon:zon,licht:function(d){donker=d;nacht=d>=.5;lucht();meet();},teken:function(t){klok=t;teken(t);},T:T,tHap:tHap,tMis:tHap2,tKijk:tKijk,info:function(){return {skelet:skelet,nv:nv,ni:ni,D1:D1,D2:D2,W:W,H:H,s0:s0,X0:X0,Yh:Yh,Bnd:Bnd,kringen:KRING_D.length,druppels:DRUP_D.length};}};
 start();
 }
 })();
