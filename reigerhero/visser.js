@@ -4,9 +4,10 @@
 'use strict';
 var water=document.querySelector('.hero-reiger-water'), doek=document.querySelector('.hg-visser');
 if(!water||!doek||doek.dataset.klaar) return; doek.dataset.klaar='1';
-var gl=null; try{ gl=doek.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'}); }catch(e){}
+var gl=null; try{ gl=doek.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'})||doek.getContext('webgl2'); }catch(e){}
 var held=water.closest('.hero-reiger')||water.parentNode;
-if(!gl){held.classList.remove('met-visser');return;}   // geen WebGL: de oude, stilstaande reiger komt terug
+function terug(waarom){held.classList.remove('met-visser');held.dataset.visser=waarom;}   // de reden is te lezen via #reigertest achter het adres
+if(!gl){terug('geen WebGL2');return;}   // geen WebGL: de oude, stilstaande reiger komt terug
 held.classList.add('met-visser');
 var rustig=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -377,7 +378,7 @@ var KRING=[],DRUP=[];
 function schilder(v,f){
   var p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(function(s){var h=gl.createShader(s[0]);gl.shaderSource(h,'#version 300 es\nprecision highp float;precision highp int;\n'+s[1]);gl.compileShader(h);gl.attachShader(p,h);p.h=h;});
   ['a','b','c','d'].forEach(function(n,i){gl.bindAttribLocation(p,i,n);});gl.linkProgram(p);
-  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){ if(window.console)console.warn('visser',gl.getShaderInfoLog(p.h),gl.getProgramInfoLog(p)); return null; }
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){ terug('shader: '+[v,f].map(function(x,i){return gl.getShaderInfoLog(gl.getAttachedShaders(p)[i]);}).join(' | ')+' | '+gl.getProgramInfoLog(p)+' | fout '+gl.getError()); if(window.console)console.warn('visser',held.dataset.visser); return null; }
   var u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(var i=0;i<n;i++){var a=gl.getActiveUniform(p,i).name;u[a.replace('[0]','')]=gl.getUniformLocation(p,a);}
   return {p:p,u:u};
 }
@@ -443,7 +444,7 @@ var pWater=schilder('layout(location=0)in vec2 a;void main(){gl_Position=vec4(a,
  'k=vec4(c*a,a);}');
 var pDrup=schilder(PROJ+'layout(location=0)in vec4 a;uniform float schaal,spiegel;out float w;void main(){vec3 p=a.xyz;p.y*=spiegel;gl_Position=proj(p);gl_PointSize=max(2.,a.w*schaal/gl_Position.w);w=a.w;}',
  'in float w;out vec4 k;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float a=smoothstep(1.,.6,r);vec3 c=mix(vec3(.95,.98,.99),vec3(.45,.62,.71),smoothstep(.35,1.,r)*smoothstep(-.4,.5,p.y));c=mix(c,vec3(1.),smoothstep(.35,.0,length(p-vec2(-.3,-.35))));k=vec4(c*a,a);}');
-if(!pVorm||!pWater||!pDrup){held.classList.remove('met-visser');return;}
+if(!pVorm||!pWater||!pDrup) return;
 
 /* golven: een naadloos tegeltje met hellingen */
 function plaatje(eenheid){var x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+eenheid);gl.bindTexture(gl.TEXTURE_2D,x);return x;}
@@ -535,12 +536,12 @@ function lus(nu){
   vorige=nu;teken(klok);beeld=requestAnimationFrame(lus);
 }
 function start(){if(!beeld&&!rustig&&!doek.dataset.test)beeld=requestAnimationFrame(lus);}
-meet();klok=rustig?tVang+2.4:0;teken(klok);doek.classList.add('aan');
+meet();klok=rustig?tVang+2.4:0;teken(klok);doek.classList.add('aan');held.dataset.visser='loopt'+(rustig?', stilstaand beeld (minder beweging)':'');
 if('ResizeObserver' in window) new ResizeObserver(function(){meet();teken(klok);}).observe(held);
 if('IntersectionObserver' in window) new IntersectionObserver(function(e){zichtbaar=e[e.length-1].isIntersecting;start();}).observe(doek);
 document.addEventListener('visibilitychange',start);
 new MutationObserver(start).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-doek.addEventListener('webglcontextlost',function(){held.classList.remove('met-visser');zichtbaar=false;});
+doek.addEventListener('webglcontextlost',function(e){terug('WebGL gestopt: '+(e.statusMessage||'geen reden'));zichtbaar=false;});
 doek.hgVisser={teken:function(t){klok=t;teken(t);},T:T,tHap:tHap,tMis:tHap2,tKijk:tKijk,info:function(){return {skelet:skelet,nv:nv,ni:ni,D1:D1,D2:D2,W:W,H:H,s0:s0,X0:X0,Yh:Yh,Bnd:Bnd,kringen:KRING.length,druppels:DRUP.length};}};
 start();
 }
