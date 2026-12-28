@@ -327,11 +327,11 @@ function vissen(S,t){
   var d=t-tHap, tt=d>20?t-T:t;
   if(d<0||d>20){ if(tt>V1[0][0]) zwem(function(x){return pad(V1,x);},tt,.72,T*1.7|0,1); }
 }
-/* de gevangen vis zit in de snavel en glijdt daarna naar binnen */
+/* de gevangen vis zit in de snavel en glijdt daarna naar binnen; hij ligt net achter de snavel, zodat die een deel van de vis afdekt */
 function vangst(S,t){
   var d=t-tHap; if(d<0||d>3.75) return;
-  var dr=zacht(2.45,2.95,d),gl=zacht(3.0,3.7,d),a=(1-dr)*PI*.46,K=S.K,O=S.O,Z=S.Zk,x=meng(.24+SNAVEL*.74,.10,gl),hop=.16*sin(PI*klem((d-2.5)/.6,0,1)),sp=(1-zacht(1.8,3,d))*sin(d*23)*.16;
-  var P=[0,1,2].map(function(k){return S.kop[k]+K[k]*x+O[k]*(hop-.02);}),c=cos(a+sp),s=sin(a+sp);
+  var dr=zacht(2.45,2.95,d),gl=zacht(3.0,3.7,d),a=(1-dr)*PI*.46,K=S.K,O=S.O,Z=S.Zk,x=meng(.24+SNAVEL*.74,.10,gl),hop=.16*sin(PI*klem((d-2.5)/.6,0,1)),sp=(1-zacht(1.8,3,d))*sin(d*23)*.16,ac=(Z[2]>0?-1:1)*.115*(1-.75*gl);
+  var P=[0,1,2].map(function(k){return S.kop[k]+K[k]*x+O[k]*(hop-.02)+Z[k]*ac;}),c=cos(a+sp),s=sin(a+sp);
   var F=[0,1,2].map(function(k){return -K[k]*c+O[k]*s;}),U=[0,1,2].map(function(k){return O[k]*c+K[k]*s;});
   vis(P,F,Z,U,.72*(1-.55*gl),d*21,(1-.7*dr)*1.5);
 }
