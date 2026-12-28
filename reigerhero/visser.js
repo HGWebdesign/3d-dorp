@@ -1,6 +1,6 @@
 /* HG Webdesign - homepage: de reiger loopt door het water en vist (dec 2026).
    's Nachts (echte zon in Winterswijk) slaapt hij op een nest in een knotwilg en zwemmen vissen en kikkers onder de volle maan.
-   Alles is code: WebGL tekent het water, de reiger, de vissen en het riet. Een groepje baarsjes zwemt mee. Geen bibliotheek, geen video, geen afbeeldingen. */
+   Alles is code: WebGL tekent het water, de reiger, de vissen en het riet. Twee baarsjes zwemmen mee. Geen bibliotheek, geen video, geen afbeeldingen. */
 (function(){
 'use strict';
 var water=document.querySelector('.hero-reiger-water'), doek=document.querySelector('.hg-visser');
@@ -388,8 +388,8 @@ function baars(p,F,Zz,U,maat,slag,kracht){
   rooster(12,3,function(u,w,k){var x=(14+236*u-62)/228,y=(108-38-124*w)/228;pt(k,V(x,y,0),V(x,y,-.1));},'baarsvin',0,false);
   [-1,1].forEach(function(z){var f=.05+.035*sin(slag*.5+z);rooster(4,3,function(u,w,k){var c=1-u,x=.765-c*.13,y=-.045-c*.03+(.5-w)*.085,q=z*(.066+c*(.03+f));pt(k,V(x,y,q),V(x,y,q-.1*z));},'borstvin',0,false);});
 }
-/* een groepje van vier zwemt rustig samen een ronde: [achterstand in seconden, opzij, dieper, maat] */
-var BAARS=[[0,0,0,1],[2.0,.55,-.06,.86],[3.1,-.50,.03,.92],[5.2,.20,-.03,.78]];
+/* twee baarsjes zwemmen rustig samen een ronde: [achterstand in seconden, opzij, dieper, maat] */
+var BAARS=[[0,0,0,1],[2.0,.45,-.06,.86]];
 function baarsPlek(i,t){
   var b=BAARS[i],a=2*PI*(t-b[0])/T+3.6,g=2*PI*t/T;
   return weg([-.05+2.3*cos(a)+.12*sin(g*4+i*2),-.50+b[2]+.05*sin(g*3+i*1.7),3.0+b[1]+.85*sin(a)+.10*sin(g*5+i)],t);
