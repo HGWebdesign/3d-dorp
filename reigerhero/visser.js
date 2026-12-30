@@ -218,14 +218,36 @@ yield;vak('oever',function(B,H){                         // verre oever in dunne
   c2.globalAlpha=.8;c2.fillStyle='#6F8A97';var kx=B*.60;c2.fillRect(kx,H*.42,15,H*.58);c2.beginPath();c2.moveTo(kx-2,H*.43);c2.lineTo(kx+7.5,H*.06);c2.lineTo(kx+17,H*.43);c2.fill();c2.beginPath();c2.moveTo(kx+15,H*.62);c2.lineTo(kx+24,H*.52);c2.lineTo(kx+52,H*.52);c2.lineTo(kx+58,H*.62);c2.lineTo(kx+56,H);c2.lineTo(kx+15,H);c2.fill(); // kerkje
   c2.globalAlpha=.55;for(i=0;i<900;i++){x=rnd()*B;lijn(x,H+2,x+(rnd()-.5)*6,H-6-rnd()*13,1.2,'#4F6E77');}c2.globalAlpha=1;
 });
-yield;vak('maan',function(B,H){                          // volle maan met zijn vlekken
-  c2.fillStyle='#F4EFDD';c2.fillRect(-4,-4,B+8,H+8);
-  [[.36,.30,.15,.13],[.27,.47,.13,.17],[.55,.27,.10,.09],[.63,.38,.10,.09],[.73,.49,.075,.09],[.42,.55,.13,.09],[.34,.68,.10,.08],[.80,.32,.045,.055],[.55,.50,.08,.06]].forEach(function(m){
-    for(var i=0;i<7;i++){c2.globalAlpha=.115;c2.fillStyle='#8A93A0';c2.beginPath();c2.ellipse(B*(m[0]+(rnd()-.5)*.05),H*(m[1]+(rnd()-.5)*.05),B*m[2]*(.62+i*.075),H*m[3]*(.62+i*.075),rnd()*3,0,7);c2.fill();}});
-  for(var i=0;i<60;i++){var x=rnd()*B,y=rnd()*H,r=1+rnd()*4;c2.globalAlpha=.22;c2.fillStyle=i%2?'#fff':'#9AA2AA';c2.beginPath();c2.arc(x,y,r,0,7);c2.fill();}
-  c2.globalAlpha=.4;for(i=0;i<16;i++){var a=i*.393+.1;lijn(B*.46+cos(a)*8,H*.86+sin(a)*8,B*.46+cos(a)*(20+rnd()*34),H*.86+sin(a)*(20+rnd()*34),1.6,'#fff');}
-  c2.globalAlpha=.9;c2.fillStyle='#fff';c2.beginPath();c2.arc(B*.46,H*.86,6,0,7);c2.fill();c2.globalAlpha=1;
-});
+yield* (function*(){
+/* volle maan, getekend naar de echte kaart: donkere zeeën, kraters en de lichte stralen om Tycho en Copernicus. Lengte, breedte en straal in graden */
+for(var i=0;i<401;i++)rnd();                                // evenveel getallen als de oude maan, dan verandert de rest van het vel niet
+var ZEE=[[-19,35,17,14],[17,27,11,10],[29,8,14,9],[59,17,8,6.5],[51,-6,8.5,12],[35,-15,5.5,5.5],[-46,14,14,12],[-57,27,11,14],[-44,-2,11,9],[-62,7,8,12],[-54,43,11,8],[-39,-24,7,6.5],[-17,-20,11,9],[-24,-9,8,6],[-32,6,8,6],[-28,57,14,4.5,.26],[6,57,14,4.5,.24],[9,14,6,4,.5],[34,-7,4,5,.55],[41,-2,5,6],[-9,51.6,2.4,1.7],[-68,-5,3,4.5],[27,17,6,5],[-34,21,9,7,.55],[-24,-1,7,5],[-34,-13,8,7],[41,0,6,6]],
+KR=[[-11,-43,2.5,.85,62],[-20,10,2.5,.75,15],[-38,8,1.4,.6,9],[-47.5,24,1.5,1,8],[61,-9,3.2,.5,8],[47,16,1,.75,7],[54,-32,1.8,.7,11],[-10,73,1.8,.6,14],[-65,-25,1.6,.6,9],[-14,-58,5,.12,0],[-4,-9,3.6,.1,0],[-2,-13.5,2.8,.12,0],[-3,-18,2.4,.12,0],[26,-11,2.4,.16,0],[24,-13.5,2.4,.12,0],[24,-18,2.4,.12,0],[14,-41,3.2,.1,0],[5,-29,3,.1,0],[-1,-33,3.4,.1,0],[30,-30,2.6,.1,0],[-22,-49.5,3,.1,0],[-40,-17.6,2.6,.15,0],[17.5,50,2,.15,0],[29,32,1.7,.1,0],[-4,29.7,1.6,.14,0],[43,-45,3,.1,0],[56,-25,2.6,.12,0],[39,47,2,.14,0],[56,46,2.4,.12,0]];
+function richt(l,b){l*=PI/180;b*=PI/180;return [cos(b)*sin(l),sin(b),cos(b)*cos(l)];}
+var rm=toeval(31),RR=[],mi,mj;for(i=0;i<1024;i++)RR.push(rm());
+for(i=0;i<80;i++){var q=wortel(rm()),h=rm()*2*PI;KR.push([Math.asin(q*cos(h))*57.3,Math.asin(q*sin(h)*.98)*57.3,.7+1.9*Math.pow(rm(),3),.05+.12*rm(),rm()<.12?4:0]);}
+function ruis(x,y){var a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);function g(i,j){return RR[(i*57+j*131)&1023];}return meng(meng(g(a,b),g(a+1,b),u),meng(g(a,b+1),g(a+1,b+1),u),v);}
+function wolkig(x,y){return ruis(x,y)*.5+ruis(x*2.1+7,y*2.1+3)*.27+ruis(x*4.3+1,y*4.3+9)*.15+ruis(x*8.9,y*8.9)*.08;}
+ZEE.forEach(function(z){z.p=richt(z[0],z[1]);z.o=richt(z[0]+90,0);z.n=richt(z[0],z[1]+90);});
+KR.forEach(function(z){z.p=richt(z[0],z[1]);z.o=richt(z[0]+90,0);z.n=richt(z[0],z[1]+90);z.g=cos((z[4]?max(z[4],z[2]*2):z[2]*1.5)*PI/180);});
+var MB=248,md=c2.createImageData(MB,MB),mh=new Float32Array(MB*MB),mk=new Float32Array(MB*MB);
+for(mj=0;mj<MB;mj++){if(mj%8===0)yield;for(mi=0;mi<MB;mi++){
+  var x=(mi-123.5)/115.2,y=-(mj-123.5)/115.2,r=wortel(x*x+y*y),s=r>.992?.992/r:1;x*=s;y*=s;var z=wortel(max(0,1-x*x-y*y));
+  var wx=(wolkig(x*4+z*2+20,y*4+20)-.5),wy=(wolkig(x*4+50,y*4+z*2+50)-.5),fijn=wolkig(x*11+z*6+30,y*11+30)-.5,zee=0,licht=0,hoogte=0;
+  ZEE.forEach(function(m){var p=m.p,d=p[0]*x+p[1]*y+p[2]*z;if(d<.75)return;var u=(m.o[0]*x+m.o[2]*z)*57.3/m[2]+wx*1.25*min(1,8/m[2]+.3),v=(m.n[0]*x+m.n[1]*y+m.n[2]*z)*57.3/m[3]+wy*1.25*min(1,8/m[3]+.3),u2=u*u+v*v;zee+=(Math.exp(-u2*u2*.75)*.62+Math.exp(-u2*1.3)*.32)*(m[4]||1);});
+  zee=zacht(.20,.62,zee+fijn*.55+wx*.35);
+  KR.forEach(function(m){var p=m.p,d=p[0]*x+p[1]*y+p[2]*z;if(d<m.g)return;var a=Math.acos(min(1,d))*57.3/m[2];
+    if(a<1.5){hoogte+=(a<1?(a*a-1)*.9+.45*zacht(.7,1,a):.45*(1-zacht(1,1.5,a)))*min(1.6,m[2]*.5);licht+=m[3]*(1-zacht(.75,1.45,a))*.55;}
+    if(m[4]){var h=Math.atan2(m.n[0]*x+m.n[1]*y+m.n[2]*z,m.o[0]*x+m.o[2]*z),g=a*m[2]/m[4],st=ruis(h*4.5+m[0]+40,g*1.6+3)*.6+ruis(h*11+m[1]+90,g*3+8)*.4;
+      licht+=m[3]*.52*zacht(.40,.80,st+.12*(1-g))*Math.pow(max(0,1-g),1.3)*(a<1?0:1)+m[3]*.30*Math.pow(max(0,1-a/4.5),1.5);if(m[2]>2.4&&a>1&&a<1.9&&m[4]>40)licht-=.16*(1-abs(a-1.45)/.45);}});
+  var gr=wolkig(x*24+3,y*24+z*9+5)-.5,k=.87+fijn*.30+wx*.16+gr*.22*(1-zee*.6)-zee*(.315+wy*.42+.07*zacht(.2,-.6,x));
+  mh[mj*MB+mi]=hoogte*(.55-.3*zee)+(1-zee*.8)*(fijn*2.4+gr*2.2);mk[mj*MB+mi]=k+licht*(.55+.25*zee)*(1-k*.55);}}
+yield;
+for(mj=0;mj<MB;mj++)for(mi=0;mi<MB;mi++){var o=mj*MB+mi,a=min(MB-1,mi+1)+mj*MB,b=mi+min(MB-1,mj+1)*MB,r=min(1,wortel(Math.pow(mi-123.5,2)+Math.pow(mj-123.5,2))/115.2);
+  var k=mk[o]+((mh[a]-mh[o])*.8+(mh[b]-mh[o])*.6)*(.05+.13*r*r);k=klem(k,.2,1)*(1-.20*Math.pow(r,5));
+  md.data[o*4]=255*min(1,k*1.0);md.data[o*4+1]=255*min(1,k*.975+.004);md.data[o*4+2]=255*min(1,k*.90+.035);md.data[o*4+3]=255;}
+c2.putImageData(md,524,396);
+})();
 yield;vak('kikker',function(B,H){                        // links achterlijf, rechts snuit; boven rug, onder buik
   var g=c2.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5F9440');g.addColorStop(.5,'#8DB857');g.addColorStop(.68,'#DDE5B4');g.addColorStop(1,'#F6F5DF');c2.fillStyle=g;c2.fillRect(-4,-4,B+8,H+8);
   c2.fillStyle='#CFE08A';c2.fillRect(-4,-4,B+8,H*.07);
@@ -576,8 +598,8 @@ yield;var pVorm=schilder(PROJ+'layout(location=0)in vec3 a;layout(location=1)in 
  PROJ+'uniform sampler2D vel;uniform float rand,deel,t,spiegel,nacht,dek;uniform vec3 dicht,licht,maanp;uniform vec4 masker;uniform vec2 maat;in vec3 P,N;in vec2 U;in float R;out vec4 k;'+
  'void main(){if(deel>0.&&P.y<0.&&R>=0.)discard;if(deel<0.&&P.y>.02)discard;'+
  'vec3 n=normalize(N),o=vec3(0.,oog.x,oog.y)-P;o.y*=1.;float d=oog.y-P.z;'+
- 'if(R<-2.5&&R>-3.5){vec2 q=(U*vec2(2048.,1024.)-vec2(648.,520.))/120.;float r=length(q),s=1.-smoothstep(.235,.243,r);vec3 m=texture(vel,vec2(648.,520.)/vec2(2048.,1024.)+q*vec2(480./2048.,480./1024.)).rgb*(1.02-.9*r*r);'+
- 'float g=(.34*exp(-max(r-.24,0.)*9.)+.16*exp(-max(r-.24,0.)*3.2))*smoothstep(1.,.55,r);float a=max(s,g);g*=1.-.55*dek;a=max(s,g);k=vec4(mix(vec3(.72,.80,.95)*g,m,s),a)*nacht;return;}'+
+ 'if(R<-2.5&&R>-3.5){vec2 q=(U*vec2(2048.,1024.)-vec2(648.,520.))/120.;float r=length(q),s=1.-smoothstep(.235,.243,r);vec3 m=texture(vel,vec2(648.,520.)/vec2(2048.,1024.)+q*vec2(480./2048.,480./1024.)).rgb;'+
+ 'float v=max(r-.24,0.),g=(.20*exp(-v*60.)+.26*exp(-v*13.)+.17*exp(-v*3.4))*smoothstep(1.,.55,r);float a=max(s,g);g*=1.-.55*dek;a=max(s,g);k=vec4(mix(mix(vec3(.66,.76,.95),vec3(.93,.93,.90),exp(-v*22.))*g,m,s),a)*nacht;return;}'+
  'if(R<-3.5){vec4 o=texture(vel,U);float lt=o.r/max(o.a,.01),a=smoothstep(.0,.95,o.a)*(-R-4.)*nacht;vec2 q=gl_FragCoord.xy/maat;a*=mix(1.,smoothstep(masker.x,masker.y,q.x),masker.z);float f=exp(-length((q-maanp.xy)*vec2(maat.x/maat.y,1.))/maanp.z);vec3 w=mix(vec3(.05,.075,.135),vec3(.15,.20,.31),smoothstep(.45,.95,lt));w+=vec3(.42,.46,.52)*f*(.25+.75*(1.-smoothstep(.3,1.,o.a)))*(.45+.7*lt);k=vec4(w*a*.94,a*.94);return;}'+
  'float ver=smoothstep(14.,30.,d);'+
  'if(rand>0.){if(R<=0.||dot(n,o)>0.)discard;k=vec4(mix(vec3(.10,.145,.17)*(1.-.62*nacht),dicht,ver*.8),1.);return;}'+
