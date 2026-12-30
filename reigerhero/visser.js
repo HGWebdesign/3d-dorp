@@ -688,7 +688,7 @@ function meet(){
   if(w>=992&&tekst){ var l=kaart.getBoundingClientRect().right-a.left+14, ruim=w-l; s0=klem(ruim/6.35,66,112); X0=max(l+3.12*s0,min(w-3.3*s0,l+ruim*.5)); Yh=Bnd-s0*1.42; mask=[(l-160)/w,(l+90)/w,1]; }
   else { s0=klem(w/7,44,74); X0=w>640?w-3.7*s0:w*.505; Yh=Bnd+(w>640?26:66)-s0*OOG[0]; mask=[0,1,0]; }
   var ruimte=(Yh-(held.getBoundingClientRect().top-a.top))/s0;   // lucht boven de einder, in maten van de reiger
-  MAAN=w>=992?[-1.75,min(4.9,ruimte-1.75),.58]:w>640?[-2.0,3.5,.55]:[-2.05,3.35,.47];
+  MAAN=w>=992?[-1.75,min(4.9,ruimte-1.75),.46]:w>640?[-2.0,3.5,.44]:[-2.05,3.35,.38];
   var dpr=min(window.devicePixelRatio||1,w<700?2:1.5)*scherp;
   W=w;H=h;
   VISKRING.forEach(function(k){var o=nacht,p;nacht=k[2];p=schoolPlek(k[1],k[0][0]);nacht=o;k[0][1]=p[0];k[0][2]=p[2];});   // kringen boven de visjes: hun baan hangt af van de breedte
@@ -709,7 +709,7 @@ function teken(t){
   function groep(n,fn){o=ni;fn();delen[n]=[o,ni-o];}
   groep('oever',function(){var z=-60,sch=72/OOG[1]/s0,x0=-X0*sch,x1=(W-X0)*sch,x=max(W,1300)*sch/2,m=(x0+x1)/2,h=max(4.6,x*2*190/2048*.8);los('oever',[m-x,h,z],[m+x,h,z],[m+x,0,z],[m-x,0,z],-2);});
   if(nacht) groep('maan',function(){var v=90/OOG[1],r=MAAN[2]/.24*v,x=MAAN[0]*v,y=OOG[0]+MAAN[1]*v,z=OOG[1]-90;los('maan',[x-r,y+r,z],[x+r,y+r,z],[x+r,y-r,z],[x-r,y-r,z],-3);
-    WOLK.forEach(function(w,i){var v=(88-i)/OOG[1],x=wolkX(w,wk)*v,y=OOG[0]+(MAAN[1]+w[1]*MAAN[2]/.58)*v,b=w[2]*v,h=w[3]*v,z=OOG[1]-88+i;los('wolk'+w[5],[x-b,y+h,z],[x+b,y+h,z],[x+b,y-h,z],[x-b,y-h,z],-4-w[4]);});});
+    WOLK.forEach(function(w,i){var v=(88-i)/OOG[1],x=wolkX(w,wk)*v,y=OOG[0]+(MAAN[1]+w[1]*MAAN[2]/.46)*v,b=w[2]*v,h=w[3]*v,z=OOG[1]-88+i;los('wolk'+w[5],[x-b,y+h,z],[x+b,y+h,z],[x+b,y-h,z],[x-b,y-h,z],-4-w[4]);});});
   groep('riet',function(){riet(t);}); groep('reiger',function(){reiger(S,t);if(nacht)nest();else vangst(S,t);}); groep('vis',function(){baarzen(t);if(nacht){vissenNacht(t);kikkers(t);}else vissen(S,t);}); groep('lelie',function(){lelies(t);});
   gl.bindVertexArray(vaoV);gl.bindBuffer(gl.ARRAY_BUFFER,bufV);gl.bufferSubData(gl.ARRAY_BUFFER,0,vb,0,nv*9);gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,0,ib,0,ni);
   /* druppels */
